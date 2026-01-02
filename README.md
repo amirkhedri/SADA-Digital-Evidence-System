@@ -110,7 +110,7 @@ This repository serves as both a **design reference** and a **frontend demo**.
     Open `docs/SADAFinal3.pdf` to understand the full engineering logic, database constraints, and security protocols designed for the system.
 
 2.  **Test the Prototypes:**
-    Navigate to the `prototypes/` folder and double-click any HTML file to launch the interface in your browser:
+    Navigate to the `prototypes and double-click any HTML file to launch the interface in your browser:
     * open `PoliceDisplayment4.html` to simulate an officer logging evidence.
     * open `JudicialOfficer.html` to simulate a judge reviewing a case.
 
