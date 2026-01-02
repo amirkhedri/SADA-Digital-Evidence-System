@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawyer's Secure Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050810; /* Very dark blue */
+            color: #E0E0E0; /* Light grey text */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* New background image for lawyer portal */
+            background-image: url('https://images.unsplash.com/photo-1576081498871-33123b3a7b5d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwzNTkyMHwxfDN8cmFuZG9tfHx8fHx8fHx8fDE2ODczODczNjU&ixlib=rb-4.0.3&q=80&w=1080');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        .container {
+            background-color: rgba(10, 20, 40, 0.9); /* Deep blue, slightly opaque for content */
+            padding: 3rem; /* More padding */
+            border-radius: 0.75rem; /* Moderately rounded corners */
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.6), 0 0 120px rgba(0, 0, 0, 0.4); /* Stronger, darker shadow */
+            max-width: 90%;
+            width: 900px; /* Wider overall */
+            text-align: center;
+            border: 1px solid rgba(224, 176, 80, 0.3); /* Subtle gold border */
+            position: relative;
+        }
+        h1 {
+            font-size: 3rem; /* Larger heading */
+            font-weight: 800;
+            margin-bottom: 2rem;
+            color: #E0B050; /* Gold/Brass color */
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5); /* Stronger text shadow */
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem; /* Larger gap between buttons */
+            margin-bottom: 2.5rem; /* More space below groups */
+        }
+        .button-group button {
+            background-color: #E0B050; /* Gold/Brass */
+            color: #101420; /* Dark Blue/Black */
+            padding: 1rem 2.5rem; /* More prominent padding */
+            border-radius: 0.35rem; /* Slightly sharper corners */
+            font-weight: 800; /* Extra bolder text */
+            letter-spacing: 0.08em; /* More letter spacing */
+            text-transform: uppercase; /* Uppercase for buttons */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); /* Stronger shadow */
+            border: 2px solid #E0B050; /* Initial gold border */
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .button-group button:hover {
+            background-color: #101420; /* Dark blue/black on hover */
+            color: #E0B050; /* Gold/Brass text on hover */
+            transform: translateY(-4px) scale(1.03); /* More lift and scale */
+            box-shadow: 0 8px 25px rgba(224, 176, 80, 0.4), 0 0 30px rgba(224, 176, 80, 0.2); /* Gold glow on hover */
+            border-color: #E0B050; /* Keep gold border on hover */
+        }
+        .section-title {
+            font-size: 1.8rem; /* Larger title */
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #E0B050; /* Gold/Brass color */
+            letter-spacing: 0.1em; /* Increased letter spacing */
+            text-transform: uppercase;
+            border-bottom: 2px solid rgba(224, 176, 80, 0.2); /* Gold-tinted separator */
+            padding-bottom: 0.8rem;
+        }
+
+        /* Modal common styles */
+        .portal-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(10, 20, 40, 0.98); /* Even darker opaque modal background */
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.7), 0 0 80px rgba(0, 0, 0, 0.5); /* Deep shadow */
+            z-index: 100;
+            width: 85%;
+            max-width: 600px;
+            text-align: left;
+            display: none;
+            border: 1px solid rgba(224, 176, 80, 0.4); /* Gold-tinted border */
+            box-sizing: border-box;
+        }
+        .portal-modal h2 {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 1.8rem;
+            color: #E0B050;
+            text-align: center;
+        }
+        .portal-modal .close-button {
+            background-color: #E0B050;
+            color: #101420;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .portal-modal .close-button:hover {
+            background-color: #F0D090; /* Lighter gold */
+            transform: scale(1.08);
+        }
+
+        /* Profile details specific styles */
+        .profile-details-container p {
+            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center; /* Vertically align items */
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed rgba(224, 176, 80, 0.1); /* Subtle dashed separator */
+        }
+        .profile-details-container p:last-child {
+            border-bottom: none; /* No border for the last item */
+        }
+        .profile-details-container p strong {
+            color: #F0F0F0; /* Brighter white for labels */
+            width: 45%;
+        }
+        .profile-details-container p span {
+            color: #B0B0B0; /* Slightly darker grey for values */
+            width: 55%;
+            text-align: right;
+        }
+
+        /* Form specific styles */
+        .modal-form label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            color: #F0F0F0;
+            text-align: left; /* Align labels to left */
+        }
+        .modal-form input[type="text"],
+        .modal-form input[type="file"],
+        .modal-form textarea {
+            width: 100%;
+            padding: 0.9rem; /* More padding */
+            margin-bottom: 1.2rem;
+            border-radius: 0.6rem; /* More rounded input fields */
+            border: 1px solid #404040; /* Darker grey border */
+            background-color: #202838; /* Darker blue-grey background */
+            color: #E0E0E0;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .modal-form input[type="text"]:focus,
+        .modal-form input[type="file"]:focus,
+        .modal-form textarea:focus {
+            outline: none;
+            border-color: #E0B050; /* Gold focus border */
+            box-shadow: 0 0 8px rgba(224, 176, 80, 0.3); /* Gold glow on focus */
+        }
+        .modal-form textarea {
+            min-height: 100px; /* Taller textarea */
+        }
+        .modal-form .submit-button {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem 2.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Document list specific styles (for download & status) */
+        .document-list {
+            list-style: none;
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+            border: 1px solid rgba(224, 176, 80, 0.1);
+            border-radius: 0.5rem;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+        .document-list li {
+            background-color: rgba(255, 255, 255, 0.03); /* Very subtle light tint */
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.2rem;
+            border-radius: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.05rem;
+            transition: background-color 0.2s ease;
+        }
+        .document-list li:hover {
+            background-color: rgba(224, 176, 80, 0.1); /* Subtle gold highlight on hover */
+        }
+        .document-list li:last-child {
+            margin-bottom: 0; /* No margin for last item */
+        }
+        .document-list li span:first-child {
+            font-weight: 600;
+            color: #F0F0F0;
+        }
+        .document-list li .status-indicator {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #E0B050; /* Gold for status */
+        }
+        .document-list li .status-indicator.active {
+            color: #34D399; /* Green for active */
+        }
+        .document-list li .status-indicator.pending {
+            color: #FBBF24; /* Amber for pending */
+        }
+        .document-list li .status-indicator.closed {
+            color: #EF4444; /* Red for closed */
+        }
+        .document-list li .document-action-btn {
+            background-color: #E0B050;
+            color: #101420;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.3rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .document-list li .document-action-btn:hover {
+            background-color: #F0D090;
+        }
+
+        /* Logged off message style */
+        .logged-off-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.98);
+            color: #E0B050; /* Gold color */
+            padding: 3rem 4rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), 0 0 100px rgba(224, 176, 80, 0.3); /* Stronger shadow with gold glow */
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-out;
+            border: 2px solid #E0B050;
+        }
+        .logged-off-message.show {
+            opacity: 1;
+        }
+        .logged-off-message p {
+            margin: 0;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+            .button-group button {
+                width: calc(50% - 0.75rem); /* Two buttons per row on smaller screens */
+                padding: 0.9rem 1.5rem;
+                font-size: 0.9rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .portal-modal {
+                width: 95%;
+                padding: 2rem;
+            }
+            .portal-modal h2 {
+                font-size: 1.8rem;
+            }
+            .profile-details-container p {
+                flex-direction: column;
+                align-items: flex-start;
+                margin-bottom: 0.8rem;
+                padding-bottom: 0.4rem;
+            }
+            .profile-details-container p strong,
+            .profile-details-container p span {
+                width: 100%;
+                text-align: left;
+            }
+            .modal-form input,
+            .modal-form textarea {
+                padding: 0.7rem;
+                font-size: 0.9rem;
+            }
+            .document-list li {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 0.8rem;
+                font-size: 1rem;
+            }
+            .document-list li span:first-child {
+                margin-bottom: 0.3rem;
+            }
+            .logged-off-message {
+                font-size: 1.5rem;
+                padding: 2.5rem 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .button-group button {
+                width: 100%; /* Full width buttons on very small screens */
+            }
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 1.5rem;
+            }
+            .section-title {
+                font-size: 1.2rem;
+            }
+            .portal-modal {
+                padding: 1.5rem;
+            }
+            .portal-modal h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContent">
+        <h1>Lawyer's Secure Portal</h1>
+
+        <!-- Case Management Section -->
+        <div class="section-title">Case Document Management</div>
+        <div class="button-group">
+            <button id="downloadDocumentsBtn">Download Documents</button>
+        </div>
+
+        <!-- Personal & Client Management Section -->
+        <div class="section-title">Personal & Client Management</div>
+        <div class="button-group">
+            <button id="showProfileBtn">Show Profile</button>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="checkCaseStatusBtn">Check Case Status</button>
+        </div>
+
+        <!-- Support & Admin Section -->
+        <div class="section-title">Support & Admin</div>
+        <div class="button-group">
+            <button id="contactSupportBtn">Contact Support</button>
+            <button id="logOffBtn">Log Off</button>
+        </div>
+
+        <!-- Profile Details Modal (Hidden by default) -->
+        <div id="profileDetails" class="portal-modal profile-details-container">
+            <button class="close-button" id="closeProfileBtn">X</button>
+            <h2>Lawyer Profile</h2>
+            <p><strong>Name:</strong> <span>Sophia Reynolds</span></p>
+            <p><strong>Bar ID:</strong> <span>LR987654</span></p>
+            <p><strong>Phone:</strong> <span>(+1) 202 555 0123</span></p>
+            <p><strong>Specialization:</strong> <span>Corporate Law</span></p>
+            <p><strong>Cases Handled:</strong> <span>42</span></p>
+        </div>
+
+        <!-- Edit Profile Modal (Hidden by default) -->
+        <div id="editProfileForm" class="portal-modal modal-form">
+            <button class="close-button" id="closeEditProfileBtn">X</button>
+            <h2>Edit Lawyer Profile</h2>
+            <form>
+                <label for="editName">Name:</label>
+                <input type="text" id="editName" value="Sophia Reynolds">
+
+                <label for="editBarID">Bar ID:</label>
+                <input type="text" id="editBarID" value="LR987654">
+
+                <label for="editPhoneNumber">Phone Number:</label>
+                <input type="text" id="editPhoneNumber" value="(+1) 202 555 0123">
+
+                <label for="editSpecialization">Specialization:</label>
+                <input type="text" id="editSpecialization" value="Corporate Law">
+
+                <button type="submit" class="submit-button">Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Download Documents Modal (Hidden by default) -->
+        <div id="downloadDocumentsModal" class="portal-modal">
+            <button class="close-button" id="closeDownloadDocumentsBtn">X</button>
+            <h2>Download Case Documents</h2>
+            <ul class="document-list" id="downloadDocumentList">
+                <!-- Documents will be dynamically loaded here -->
+            </ul>
+        </div>
+
+        <!-- Check Case Status Modal (Hidden by default) -->
+        <div id="checkCaseStatusModal" class="portal-modal">
+            <button class="close-button" id="closeCheckCaseStatusBtn">X</button>
+            <h2>Case Status Overview</h2>
+            <ul class="document-list" id="caseStatusList">
+                <!-- Case status items will be dynamically loaded here -->
+            </ul>
+        </div>
+
+        <!-- Contact Support Modal (Hidden by default) -->
+        <div id="contactSupportModal" class="portal-modal modal-form">
+            <button class="close-button" id="closeContactSupportBtn">X</button>
+            <h2>Contact Support</h2>
+            <form>
+                <label for="problemDescription">Problem Description:</label>
+                <textarea id="problemDescription" placeholder="Please describe your issue in detail..."></textarea>
+
+                <button type="submit" class="submit-button">Send Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logged off Message (hidden by default) -->
+    <div id="loggedOffMessage" class="logged-off-message">
+        <p>Logged off successfully!</p>
+    </div>
+
+    <script>
+        // Get all modal elements right away
+        const profileDetails = document.getElementById('profileDetails');
+        const editProfileForm = document.getElementById('editProfileForm');
+        const downloadDocumentsModal = document.getElementById('downloadDocumentsModal');
+        const contactSupportModal = document.getElementById('contactSupportModal');
+        const checkCaseStatusModal = document.getElementById('checkCaseStatusModal');
+        const loggedOffMessage = document.getElementById('loggedOffMessage');
+        const mainContent = document.getElementById('mainContent');
+
+        // Explicitly hide all modals and the logged off message at the very start of script execution
+        profileDetails.style.display = 'none';
+        editProfileForm.style.display = 'none';
+        downloadDocumentsModal.style.display = 'none';
+        contactSupportModal.style.display = 'none';
+        checkCaseStatusModal.style.display = 'none';
+        loggedOffMessage.style.display = 'none';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Main Buttons
+            const downloadDocumentsBtn = document.getElementById('downloadDocumentsBtn');
+            const showProfileBtn = document.getElementById('showProfileBtn');
+            const editProfileMainBtn = document.getElementById('editProfileBtn');
+            const checkCaseStatusBtn = document.getElementById('checkCaseStatusBtn');
+            const contactSupportBtn = document.getElementById('contactSupportBtn');
+            const logOffBtn = document.getElementById('logOffBtn');
+
+            // Close Buttons for Modals
+            const closeProfileBtn = document.getElementById('closeProfileBtn');
+            const closeEditProfileBtn = document.getElementById('closeEditProfileBtn');
+            const closeDownloadDocumentsBtn = document.getElementById('closeDownloadDocumentsBtn');
+            const closeContactSupportBtn = document.getElementById('closeContactSupportBtn');
+            const closeCheckCaseStatusBtn = document.getElementById('closeCheckCaseStatusBtn');
+
+            // List elements
+            const downloadDocumentList = document.getElementById('downloadDocumentList');
+            const caseStatusList = document.getElementById('caseStatusList');
+
+            // Form Elements
+            const editProfileFormElement = editProfileForm.querySelector('form');
+            const contactSupportForm = contactSupportModal.querySelector('form');
+
+            // Sample Case Documents Data
+            let caseDocumentsData = [
+                { id: 'doc-corp-001', name: 'Client Agreement - ACME Inc.', status: 'active', url: 'https://placehold.co/600x400/000000/FFFFFF?text=Client+Agreement' },
+                { id: 'doc-lit-002', name: 'Litigation Brief - Case R. v. S.', status: 'pending', url: 'https://placehold.co/600x400/000000/FFFFFF?text=Litigation+Brief' },
+                { id: 'doc-ip-003', name: 'Patent Application - TechInnovate', status: 'active', url: 'https://placehold.co/600x400/000000/FFFFFF?text=Patent+Application' },
+                { id: 'doc-fam-004', name: 'Divorce Settlement Draft', status: 'closed', url: 'https://placehold.co/600x400/000000/FFFFFF?text=Divorce+Settlement' },
+                { id: 'doc-real-005', name: 'Real Estate Purchase Agreement', status: 'active', url: 'https://placehold.co/600x400/000000/FFFFFF?text=Real+Estate' }
+            ];
+
+            // Function to hide all modals
+            const hideAllModals = () => {
+                profileDetails.style.display = 'none';
+                editProfileForm.style.display = 'none';
+                downloadDocumentsModal.style.display = 'none';
+                contactSupportModal.style.display = 'none';
+                checkCaseStatusModal.style.display = 'none';
+            };
+
+            // Helper to render document lists
+            const renderDocumentList = (targetListElement, data, enableDownloadBtn = false) => {
+                targetListElement.innerHTML = '';
+                if (data.length === 0) {
+                    targetListElement.innerHTML = '<p class="text-center text-gray-400 p-4">No documents found.</p>';
+                    return;
+                }
+                data.forEach(item => {
+                    const listItem = document.createElement('li');
+                    const statusEmoji = item.status === 'active' ? '🟢' : (item.status === 'pending' ? '🟡' : '🔴');
+                    const statusClass = item.status;
+
+                    listItem.innerHTML = `
+                        <span>${item.name} (ID: ${item.id})</span>
+                        <span class="status-indicator ${statusClass}">${statusEmoji} ${item.status.toUpperCase()}</span>
+                    `;
+                    if (enableDownloadBtn) {
+                        const downloadButton = document.createElement('button');
+                        downloadButton.textContent = 'Download';
+                        downloadButton.className = 'document-action-btn ml-4';
+                        downloadButton.addEventListener('click', () => {
+                            console.log(`Simulating download for document: ${item.name}`);
+                            // In a real application, you would trigger a file download here.
+                            // For demo, just log and close the modal.
+                            downloadDocumentsModal.style.display = 'none';
+                        });
+                        listItem.appendChild(downloadButton);
+                    }
+                    targetListElement.appendChild(listItem);
+                });
+            };
+
+            // --- Event Listeners for Main Buttons ---
+
+            // Profile Details (Show Profile)
+            showProfileBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                profileDetails.style.display = 'block';
+            });
+            closeProfileBtn.addEventListener('click', () => {
+                profileDetails.style.display = 'none';
+            });
+
+            // Edit Profile Form
+            editProfileMainBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                // Pre-fill form with current profile data
+                document.getElementById('editName').value = profileDetails.querySelector('p:nth-of-type(1) span').textContent;
+                document.getElementById('editBarID').value = profileDetails.querySelector('p:nth-of-type(2) span').textContent;
+                document.getElementById('editPhoneNumber').value = profileDetails.querySelector('p:nth-of-type(3) span').textContent;
+                document.getElementById('editSpecialization').value = profileDetails.querySelector('p:nth-of-type(4) span').textContent;
+                editProfileForm.style.display = 'block';
+            });
+            closeEditProfileBtn.addEventListener('click', () => {
+                editProfileForm.style.display = 'none';
+            });
+            editProfileFormElement.addEventListener('submit', (event) => {
+                event.preventDefault();
+                // Update profile details on the page (simulated)
+                profileDetails.querySelector('p:nth-of-type(1) span').textContent = document.getElementById('editName').value;
+                profileDetails.querySelector('p:nth-of-type(2) span').textContent = document.getElementById('editBarID').value;
+                profileDetails.querySelector('p:nth-of-type(3) span').textContent = document.getElementById('editPhoneNumber').value;
+                profileDetails.querySelector('p:nth-of-type(4) span').textContent = document.getElementById('editSpecialization').value;
+                console.log('Lawyer Profile Form submitted and updated!');
+                editProfileForm.style.display = 'none';
+            });
+
+            // Download Documents
+            downloadDocumentsBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderDocumentList(downloadDocumentList, caseDocumentsData, true); // true to enable download buttons
+                downloadDocumentsModal.style.display = 'block';
+            });
+            closeDownloadDocumentsBtn.addEventListener('click', () => {
+                downloadDocumentsModal.style.display = 'none';
+            });
+
+            // Check Case Status
+            checkCaseStatusBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderDocumentList(caseStatusList, caseDocumentsData, false); // false to disable download buttons
+                checkCaseStatusModal.style.display = 'block';
+            });
+            closeCheckCaseStatusBtn.addEventListener('click', () => {
+                checkCaseStatusModal.style.display = 'none';
+            });
+
+            // Contact Support
+            contactSupportBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                contactSupportModal.style.display = 'block';
+                document.getElementById('problemDescription').value = '';
+            });
+            closeContactSupportBtn.addEventListener('click', () => {
+                contactSupportModal.style.display = 'none';
+            });
+            contactSupportForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const problemDescription = document.getElementById('problemDescription').value;
+
+                if (!problemDescription.trim()) {
+                    console.log('Please enter a description for your problem.');
+                    return;
+                }
+
+                console.log('Support Request Submitted:');
+                console.log('Problem Description:', problemDescription);
+                document.getElementById('problemDescription').value = '';
+                contactSupportModal.style.display = 'none';
+                console.log('Support request sent!');
+            });
+
+            // --- Log Off Logic ---
+            logOffBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals(); // Close all modals
+                mainContent.style.display = 'none'; // Hide the main portal content container
+
+                loggedOffMessage.style.display = 'block'; // Make the message element visible
+                setTimeout(() => {
+                    loggedOffMessage.classList.add('show'); // Add class to trigger fade-in
+                }, 10); // A small delay to ensure display:block applies before transition
+
+                // Hide the message after a delay and clear the screen
+                setTimeout(() => {
+                    loggedOffMessage.classList.remove('show'); // Trigger fade-out
+                    loggedOffMessage.style.display = 'none'; // Finally hide it after transition
+                    // No 'mainContent.style.display = "flex";' here, so it stays logged off.
+                }, 3000); // Message displayed for 3 seconds, then fades out
+            });
+
+            // Global Click Listener to Close Modals
+            document.addEventListener('click', (event) => {
+                const modals = [
+                    { element: profileDetails, trigger: showProfileBtn },
+                    { element: editProfileForm, trigger: editProfileMainBtn },
+                    { element: downloadDocumentsModal, trigger: downloadDocumentsBtn },
+                    { element: contactSupportModal, trigger: contactSupportBtn },
+                    { element: checkCaseStatusModal, trigger: checkCaseStatusBtn }
+                ];
+
+                modals.forEach(modal => {
+                    if (window.getComputedStyle(modal.element).display !== 'none' &&
+                        !modal.element.contains(event.target) &&
+                        event.target !== modal.trigger &&
+                        !modal.trigger.contains(event.target))
+                    {
+                        modal.element.style.display = 'none';
+                    }
+                });
+            });
+
+            // Prevent clicks inside modals from propagating and closing them
+            profileDetails.addEventListener('click', (event) => event.stopPropagation());
+            editProfileForm.addEventListener('click', (event) => event.stopPropagation());
+            downloadDocumentsModal.addEventListener('click', (event) => event.stopPropagation());
+            contactSupportModal.addEventListener('click', (event) => event.stopPropagation());
+            checkCaseStatusModal.addEventListener('click', (event) => event.stopPropagation());
+            loggedOffMessage.addEventListener('click', (event) => event.stopPropagation());
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen-Centric Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* New general color scheme and fonts */
+        :root {
+            --soft-blue: #ADD8E6; /* Light Blue */
+            --mid-blue: #87CEEB;  /* Sky Blue */
+            --dark-blue: #4682B4; /* Steel Blue */
+            --accent-purple: #9370DB; /* Medium Purple */
+            --text-dark: #2c3e50; /* Dark Slate Blue */
+            --text-light: #ecf0f1; /* Cloud White */
+            --bg-light: rgba(255, 255, 255, 0.3); /* Transparent white for blur */
+            --border-color: rgba(255, 255, 255, 0.4); /* Lighter border for blur */
+            --chat-bubble-user: var(--mid-blue);
+            --chat-bubble-system: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--soft-blue);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1557682224-ce13d2f93976?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwzNTkyMHwxfDN8cmFuZG9tfHx8fHx8fHx8fDE2ODczODczNjU&ixlib=rb-4.0.3&q=80&w=1080'); /* Abstract blue-green */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            overflow-y: auto;
+            font-size: 0.95rem; /* Decreased base font size */
+        }
+
+        /* Rainbow Button Animation */
+        @keyframes rainbow-glow {
+            0% { background-color: hsl(0, 70%, 60%); box-shadow: 0 0 15px hsl(0, 70%, 60%); }
+            14% { background-color: hsl(60, 70%, 60%); box-shadow: 0 0 15px hsl(60, 70%, 60%); }
+            28% { background-color: hsl(120, 70%, 60%); box-shadow: 0 0 15px hsl(120, 70%, 60%); }
+            42% { background-color: hsl(180, 70%, 60%); box-shadow: 0 0 15px hsl(180, 70%, 60%); }
+            56% { background-color: hsl(240, 70%, 60%); box-shadow: 0 0 15px hsl(240, 70%, 60%); }
+            70% { background-color: hsl(300, 70%, 60%); box-shadow: 0 0 15px hsl(300, 70%, 60%); }
+            100% { background-color: hsl(360, 70%, 60%); box-shadow: 0 0 15px hsl(360, 70%, 60%); }
+        }
+
+        .main-container {
+            backdrop-filter: blur(15px); /* Blur effect */
+            background-color: var(--bg-light); /* Semi-transparent background */
+            padding: 3rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2), 0 0 80px rgba(0, 0, 0, 0.1);
+            max-width: 95%;
+            width: 1000px; /* Wider container */
+            text-align: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem; /* Slightly smaller for overall theme */
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.6rem; /* Smaller section title */
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--dark-blue);
+            padding-bottom: 0.6rem;
+        }
+
+        .button-group-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 0;
+            justify-items: center;
+        }
+
+        .button-group-grid button {
+            color: var(--text-light); /* White text on rainbow buttons */
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.75rem; /* Rounded rect, not pill */
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            max-width: 220px;
+            animation: rainbow-glow 8s infinite linear; /* Apply rainbow animation */
+            background-size: 400% 400%; /* Needed for gradient animation tricks if using, but for solid background, just color changes */
+        }
+
+        .button-group-grid button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            animation-play-state: running; /* Ensure animation runs on hover */
+        }
+        .button-group-grid button:active {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Modal common styles */
+        .people-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            backdrop-filter: blur(10px); /* Blur effect for modals */
+            background-color: rgba(255, 255, 255, 0.6); /* More opaque for modals */
+            padding: 2.5rem;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25), 0 0 80px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            width: 90%;
+            max-width: 650px; /* Slightly wider modals for content */
+            text-align: left;
+            display: none;
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .people-modal h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2rem; /* Smaller modal titles */
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+            text-align: center;
+        }
+        .people-modal .close-button {
+            background-color: var(--text-dark);
+            color: #FFF;
+            padding: 0.3rem 0.7rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            font-size: 0.85rem;
+        }
+        .people-modal .close-button:hover {
+            background-color: #555;
+            transform: scale(1.05);
+        }
+        .people-modal .back-button {
+            background-color: var(--dark-blue); /* Distinct color for back */
+            color: #FFF;
+            padding: 0.3rem 0.7rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            font-size: 0.85rem;
+        }
+        .people-modal .back-button:hover {
+            background-color: #5A9BD5;
+            transform: scale(1.05);
+        }
+
+        /* Profile details specific styles */
+        .profile-details-container p {
+            margin-bottom: 0.7rem;
+            font-size: 0.95rem; /* Smaller profile text */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px dashed rgba(44, 62, 80, 0.2);
+        }
+        .profile-details-container p:last-child {
+            border-bottom: none;
+        }
+        .profile-details-container p strong {
+            color: var(--text-dark);
+            width: 40%;
+        }
+        .profile-details-container p span {
+            color: var(--text-dark);
+            width: 60%;
+            text-align: right;
+        }
+
+        /* Form specific styles */
+        .modal-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            text-align: left;
+            font-size: 0.9rem; /* Smaller form labels */
+        }
+        .modal-form input[type="text"],
+        .modal-form input[type="file"],
+        .modal-form textarea {
+            width: 100%;
+            padding: 0.7rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background-color: rgba(255, 255, 255, 0.7); /* Lighter background for inputs */
+            color: var(--text-dark);
+            font-size: 0.9rem; /* Smaller input text */
+            box-sizing: border-box;
+        }
+        .modal-form input[type="text"]:focus,
+        .modal-form input[type="file"]:focus,
+        .modal-form textarea:focus {
+            outline: none;
+            border-color: var(--mid-blue);
+            box-shadow: 0 0 5px rgba(70, 130, 180, 0.5);
+        }
+        .modal-form textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+        .modal-form .submit-button {
+            width: 100%;
+            margin-top: 1.2rem;
+            padding: 0.8rem 1.8rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            background-color: var(--accent-purple); /* Purple for submit */
+            color: #FFF;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            font-size: 0.9rem;
+        }
+        .modal-form .submit-button:hover {
+            background-color: #7B68EE; /* Darker purple */
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Submission List and Preview Section for evidence */
+        .submission-section {
+            display: flex;
+            gap: 1.5rem;
+            flex-direction: row; /* Default to row for wider screens */
+        }
+        .submission-list-container {
+            flex-basis: 40%; /* List takes 40% width */
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            overflow-y: auto;
+            max-height: 380px; /* Fixed height for the list */
+            min-height: 250px;
+            padding: 0.5rem;
+        }
+        .submission-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .submission-list-item {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid rgba(44, 62, 80, 0.1);
+            cursor: pointer;
+            background-color: transparent;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            text-align: left;
+            font-size: 0.9rem; /* Smaller list item text */
+        }
+        .submission-list-item:last-child {
+            border-bottom: none;
+        }
+        .submission-list-item:hover {
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: inset 3px 0 0 var(--mid-blue);
+        }
+        .submission-list-item.selected {
+            background-color: rgba(200, 220, 240, 0.8); /* Lighter blue for selected */
+            box-shadow: inset 4px 0 0 var(--dark-blue);
+            font-weight: 500;
+        }
+        .submission-list-item strong {
+            display: block; /* Make names stack if needed */
+            color: var(--text-dark);
+            margin-bottom: 0.2rem;
+        }
+        .submission-list-item span {
+            font-size: 0.8em;
+            color: var(--text-medium);
+        }
+
+        .preview-area {
+            flex-basis: 60%; /* Preview takes 60% width */
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            text-align: center;
+            min-height: 250px; /* Match list container height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .preview-area img {
+            max-width: 100%;
+            max-height: 200px; /* Max height for preview images */
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .preview-area h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .preview-area p {
+            color: var(--text-medium);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .preview-placeholder {
+            color: var(--text-medium);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        /* Submission actions */
+        .submission-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .submission-actions button {
+            background-color: var(--dark-blue);
+            color: #FFF;
+            padding: 0.7rem 1.4rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            border: none;
+        }
+        .submission-actions button:hover {
+            background-color: #5A9BD5;
+            transform: translateY(-2px);
+        }
+
+        /* Edit Submission nested form state */
+        .edit-submission-form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(44, 62, 80, 0.1);
+        }
+
+        /* Submission Status List specific styles */
+        .status-list {
+            list-style: none;
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+        }
+        .status-list li {
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.4rem;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.2s ease;
+            flex-wrap: wrap; /* Allow content to wrap */
+        }
+        .status-list li:hover {
+            background-color: rgba(230, 240, 250, 0.9);
+        }
+        .status-list li span:first-child {
+            font-weight: 500;
+            color: var(--text-dark);
+            flex-basis: 60%; /* Take more space */
+        }
+        .status-list li .status-indicator {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-basis: 38%; /* Take remaining space */
+            justify-content: flex-end; /* Align to right */
+        }
+        .status-list li .status-indicator.approved {
+            color: var(--accent-green);
+        }
+        .status-list li .status-indicator.pending {
+            color: #F59E0B;
+        }
+        .status-list li .status-indicator.rejected {
+            color: #EF4444;
+        }
+        .status-list li .status-indicator button {
+            background-color: #EF4444; /* Red for rejected */
+            color: white;
+            border: none;
+            padding: 0.3em 0.6em;
+            border-radius: 0.4em;
+            font-size: 0.75em; /* Smaller button text */
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            margin-left: 0.5em;
+        }
+        .status-list li .status-indicator button:hover {
+            background-color: #DC2626; /* Darker red */
+        }
+        .rejection-reason {
+            margin-top: 0.5em;
+            padding: 0.5em 1em;
+            background-color: rgba(239, 68, 68, 0.1); /* Light red background */
+            border-left: 3px solid #EF4444;
+            color: #EF4444;
+            font-size: 0.85em;
+            border-radius: 0.3em;
+            width: 100%; /* Full width within li */
+            box-sizing: border-box;
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.3s ease-out; /* Smooth fade in */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+
+        /* Logged off message style */
+        .logged-off-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+            padding: 3.5rem 4.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.2), 0 0 100px rgba(0, 0, 0, 0.1);
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 2000;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-out;
+            border: 2px solid var(--dark-blue);
+        }
+        .logged-off-message.show {
+            opacity: 1;
+        }
+        .logged-off-message p {
+            margin: 0;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Telegram-like Chat Interface for Contact Support Modal */
+        .chat-modal-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-height: calc(90vh - 5rem);
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 0.6rem 0.9rem;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            line-height: 1.3;
+            word-wrap: break-word;
+            font-size: 0.9rem;
+        }
+
+        .message-bubble.user {
+            background-color: var(--mid-blue);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.2rem;
+        }
+
+        .message-bubble.system {
+            background-color: var(--chat-bubble-system);
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 0.2rem;
+        }
+        .message-bubble a {
+            color: inherit; /* Inherit color from bubble */
+            text-decoration: underline;
+        }
+        .message-bubble a:hover {
+            opacity: 0.8;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-input-area input[type="text"] {
+            flex-grow: 1;
+            padding: 0.6rem 0.9rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-input-area input[type="text"]:focus {
+            outline: none;
+            border-color: var(--mid-blue);
+            box-shadow: 0 0 5px rgba(70, 130, 180, 0.5);
+        }
+
+        .chat-input-area button {
+            background-color: var(--dark-blue);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 38px; /* Slightly smaller buttons */
+            height: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .chat-input-area button:hover {
+            background-color: #5A9BD5;
+            transform: translateY(-1px);
+        }
+        .chat-input-area #sendChatBtn {
+            border-radius: 9999px;
+            width: auto;
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 900px) {
+            .main-container {
+                padding: 2rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+            .section-title {
+                font-size: 1.4rem;
+            }
+            .button-group-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                gap: 0.8rem;
+            }
+            .button-group-grid button {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.8rem;
+            }
+            .people-modal {
+                padding: 1.8rem;
+            }
+            .people-modal h2 {
+                font-size: 1.8rem;
+            }
+            .submission-section {
+                flex-direction: column; /* Stack list and preview vertically */
+            }
+            .submission-list-container,
+            .preview-area {
+                flex-basis: auto; /* Revert flex-basis */
+                width: 100%; /* Full width */
+                max-height: 250px; /* Adjust height for stacked layout */
+            }
+            .preview-area {
+                min-height: 120px; /* Smaller min-height for stacked preview */
+            }
+            .submission-list-item {
+                font-size: 0.85rem;
+            }
+            .preview-area p {
+                font-size: 0.85rem;
+            }
+            .chat-input-area button {
+                width: 34px;
+                height: 34px;
+                font-size: 1rem;
+            }
+            .chat-input-area input[type="text"] {
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main-container {
+                padding: 1.2rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .section-title {
+                font-size: 1.2rem;
+            }
+            .button-group-grid {
+                grid-template-columns: 1fr; /* Single column for buttons */
+                gap: 0.6rem;
+            }
+            .button-group-grid button {
+                max-width: none;
+                font-size: 0.75rem;
+                padding: 0.6rem 1rem;
+            }
+            .people-modal {
+                padding: 1.5rem;
+            }
+            .people-modal h2 {
+                font-size: 1.5rem;
+            }
+            .profile-details-container p,
+            .status-list li {
+                flex-direction: column;
+                align-items: flex-start;
+                font-size: 0.85rem;
+            }
+            .profile-details-container p strong,
+            .profile-details-container p span {
+                width: 100%;
+                text-align: left;
+            }
+            .modal-form input, .modal-form textarea {
+                font-size: 0.8rem;
+            }
+            .submission-list-item {
+                padding: 0.5rem 0.6rem;
+                font-size: 0.8rem;
+            }
+            .submission-list-item strong {
+                font-size: 0.9rem;
+            }
+            .submission-list-item span {
+                font-size: 0.7em;
+            }
+            .preview-area {
+                padding: 1rem;
+                min-height: 100px;
+            }
+            .preview-area img {
+                max-height: 80px;
+            }
+            .chat-input-area button {
+                width: 30px;
+                height: 30px;
+                font-size: 0.9rem;
+            }
+            .chat-input-area input[type="text"] {
+                font-size: 0.8rem;
+            }
+            .chat-input-area #sendChatBtn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.75rem;
+            }
+            .logged-off-message {
+                font-size: 1.2rem;
+                padding: 1.5rem 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container" id="mainContent">
+        <h1>Citizen-Centric Portal</h1>
+
+        <!-- Main Navigation/Section Selection -->
+        <div class="button-group-grid" id="mainNavigationButtons">
+            <button id="userManagementBtn">User Management</button>
+            <button id="evidenceSectionBtn">Evidence & Submissions</button>
+        </div>
+
+        <!-- Dynamic Content Area - holds either User Management or Evidence Section -->
+        <div id="dynamicContentArea" style="display: none;">
+            <!-- User Management Section Content (Initially Hidden, shown on click) -->
+            <div id="userManagementSection" class="portal-section" style="display: none;">
+                <div class="section-title">User Management</div>
+                <div class="button-group-grid">
+                    <button id="showProfileBtn">My Profile</button>
+                    <button id="editProfileBtn">Edit Profile</button>
+                    <button id="contactSupportBtn">Get Support</button>
+                    <button id="logOffBtn">Log Out</button>
+                </div>
+            </div>
+
+            <!-- Evidence & Submissions Section Content (Initially Hidden, shown on click) -->
+            <div id="evidenceSection" class="portal-section" style="display: none;">
+                <div class="section-title">Evidence & Submissions</div>
+                <div class="button-group-grid">
+                    <button id="submitNewEvidenceBtn">Submit New Evidence</button>
+                    <button id="viewMySubmissionsBtn">View My Submissions</button>
+                    <button id="editSubmissionBtn">Edit Submission</button>
+                    <button id="deleteSubmissionBtn">Delete Submission</button>
+                    <button id="reuploadFileBtn">Re-upload File</button>
+                    <button id="downloadSubmissionBtn">Download Copy</button>
+                    <button id="checkSubmissionStatusBtn">Check Status</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals (Overlay for specific actions) -->
+
+        <!-- Profile Details Modal (Hidden by default) -->
+        <div id="profileDetails" class="people-modal profile-details-container">
+            <button class="close-button" id="closeProfileBtn">X</button>
+            <button class="back-button" data-modal-parent="userManagementSection">Back</button>
+            <h2>My Citizen Profile</h2>
+            <p><strong>Name:</strong> <span>Jane Doe</span></p>
+            <p><strong>Citizen ID:</strong> <span>CZN-54321</span></p>
+            <p><strong>Email:</strong> <span>jane.doe@example.com</span></p>
+            <p><strong>Phone:</strong> <span>(+1) 555 987 6543</span></p>
+            <p><strong>Address:</strong> <span>123 Community Way, Anytown, CA</span></p>
+        </div>
+
+        <!-- Edit Profile Modal (Hidden by default) -->
+        <div id="editProfileForm" class="people-modal modal-form">
+            <button class="close-button" id="closeEditProfileBtn">X</button>
+            <button class="back-button" data-modal-parent="userManagementSection">Back</button>
+            <h2>Edit My Profile</h2>
+            <form>
+                <label for="editName">Name:</label>
+                <input type="text" id="editName" value="Jane Doe">
+
+                <label for="editCitizenID">Citizen ID:</label>
+                <input type="text" id="editCitizenID" value="CZN-54321" disabled> <!-- ID often read-only -->
+
+                <label for="editEmail">Email:</label>
+                <input type="text" id="editEmail" value="jane.doe@example.com">
+
+                <label for="editPhoneNumber">Phone Number:</label>
+                <input type="text" id="editPhoneNumber" value="(+1) 555 987 6543">
+
+                <label for="editAddress">Address:</label>
+                <textarea id="editAddress">123 Community Way, Anytown, CA</textarea>
+
+                <button type="submit" class="submit-button">Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Submit New Evidence Modal (Hidden by default) -->
+        <div id="submitNewEvidenceModal" class="people-modal modal-form">
+            <button class="close-button" id="closeSubmitNewEvidenceBtn">X</button>
+            <button class="back-button" data-modal-parent="evidenceSection">Back</button>
+            <h2>Submit New Evidence/Information</h2>
+            <form>
+                <label for="submissionFile">Select File(s):</label>
+                <input type="file" id="submissionFile" accept="image/*,video/*,application/pdf" multiple>
+
+                <label for="submissionDescription">Description/Notes:</label>
+                <textarea id="submissionDescription" placeholder="Provide a brief description or any relevant details..."></textarea>
+
+                <button type="submit" class="submit-button">Submit Information</button>
+            </form>
+        </div>
+
+        <!-- View My Submissions Modal (Hidden by default) -->
+        <div id="viewMySubmissionsModal" class="people-modal">
+            <button class="close-button" id="closeViewMySubmissionsBtn">X</button>
+            <button class="back-button" data-modal-parent="evidenceSection">Back</button>
+            <h2>My Submissions</h2>
+            <div class="submission-section">
+                <div class="submission-list-container">
+                    <ul class="submission-list" id="mySubmissionsList">
+                        <!-- User's submissions will be dynamically loaded here -->
+                    </ul>
+                </div>
+                <div class="preview-area" id="viewSubmissionsPreview">
+                    <p class="preview-placeholder">Hover over or select an item to see details.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Submission Modal (Hidden by default) -->
+        <div id="editSubmissionModal" class="people-modal">
+            <button class="close-button" id="closeEditSubmissionBtn">X</button>
+            <button class="back-button" data-modal-parent="evidenceSection">Back</button>
+            <h2>Edit My Submission</h2>
+            <div class="submission-section">
+                <div class="submission-list-container">
+                    <ul class="submission-list" id="editSubmissionList">
+                        <!-- Select submission to edit -->
+                    </ul>
+                </div>
+                <div class="preview-area" id="editSubmissionPreview">
+                    <p class="preview-placeholder">Hover over or select an item to edit.</p>
+                </div>
+            </div>
+            <div id="editSubmissionFormContainer" style="display: none;" class="edit-submission-form-container">
+                <h3>Edit Selected Submission</h3>
+                <label for="editSubmissionDescription">Description/Notes:</label>
+                <textarea id="editSubmissionDescription" placeholder="Edit description or add updated notes..."></textarea>
+                <label for="editSubmissionFile">Replace File (Optional):</label>
+                <input type="file" id="editSubmissionFile" accept="image/*,video/*,application/pdf">
+                <button class="submit-button" id="saveSubmissionChangesBtn">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- Delete Submission Modal (Hidden by default) -->
+        <div id="deleteSubmissionModal" class="people-modal">
+            <button class="close-button" id="closeDeleteSubmissionBtn">X</button>
+            <button class="back-button" data-modal-parent="evidenceSection">Back</button>
+            <h2>Delete My Submission</h2>
+            <div class="submission-section">
+                <div class="submission-list-container">
+                    <ul class="submission-list" id="deleteSubmissionList">
+                        <!-- Select submission to delete -->
+                    </ul>
+                </div>
+                <div class="preview-area" id="deleteSubmissionPreview">
+                    <p class="preview-placeholder">Hover over or select an item to delete.</p>
+                </div>
+            </div>
+            <div class="submission-actions">
+                <button id="deleteSelectedSubmissionsBtn">Delete Selected</button>
+            </div>
+        </div>
+
+        <!-- Re-upload File Modal (Hidden by default) -->
+        <div id="reuploadFileModal" class="people-modal modal-form">
+            <button class="close-button" id="closeReuploadFileBtn">X</button>
+            <button class="back-button" data-modal-parent="evidenceSection">Back</button>
+            <h2>Re-upload File (Replace Existing)</h2>
+            <p>Select an existing submission to replace its file and/or details.</p>
+            <form>
+                <label for="reuploadExistingId">Existing Submission ID (for demo):</label>
+                <input type="text" id="reuploadExistingId" placeholder="e.g., sub-001">
+
+                <label for="reuploadFile">Select New File:</label>
+                <input type="file" id="reuploadFile" accept="image/*,video/*,application/pdf" required>
+
+                <label for="reuploadDescription">New Description (Optional):</label>
+                <textarea id="reuploadDescription" placeholder="Enter new description or updated notes..."></textarea>
+
+                <button type="submit" class="submit-button">Re-upload File</button>
+            </form>
+        </div>
+
+        <!-- Download Submission Modal (Hidden by default) -->
+        <div id="downloadSubmissionModal" class="people-modal">
+            <button class="close-button" id="closeDownloadSubmissionBtn">X</button>
+            <button class="back-button" data-modal-parent="evidenceSection">Back</button>
+            <h2>Download My Submissions</h2>
+            <div class="submission-section">
+                <div class="submission-list-container">
+                    <ul class="submission-list" id="downloadSubmissionList">
+                        <!-- Select submission to download -->
+                    </ul>
+                </div>
+                <div class="preview-area" id="downloadSubmissionPreview">
+                    <p class="preview-placeholder">Hover over or select an item to download.</p>
+                </div>
+            </div>
+            <div class="submission-actions">
+                <button id="downloadSelectedSubmissionsBtn">Download Selected</button>
+            </div>
+        </div>
+
+        <!-- Check Submission Status Modal (Hidden by default) -->
+        <div id="checkSubmissionStatusModal" class="people-modal">
+            <button class="close-button" id="closeCheckSubmissionStatusBtn">X</button>
+            <button class="back-button" data-modal-parent="evidenceSection">Back</button>
+            <h2>My Submission Status</h2>
+            <ul class="status-list" id="submissionStatusList">
+                <!-- Status items will be dynamically loaded here -->
+            </ul>
+        </div>
+
+        <!-- Contact Support Modal (Chat Interface) -->
+        <div id="contactSupportModal" class="people-modal">
+            <button class="close-button" id="closeContactSupportBtn">X</button>
+            <button class="back-button" data-modal-parent="userManagementSection">Back</button>
+            <h2>Public Support Chat</h2>
+            <div class="chat-modal-content">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message-bubble system">Hello! How can I assist you today?</div>
+                    <div class="message-bubble system">You can type your message or click the paperclip to attach a file.</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Type your message...">
+                    <input type="file" id="chatFileUpload" style="display: none;" accept="image/*,application/pdf,.doc,.docx,.txt">
+                    <button id="attachFileBtn">📎</button>
+                    <button id="sendChatBtn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logged off Message (hidden by default) -->
+    <div id="loggedOffMessage" class="logged-off-message">
+        <p>You have been logged out.</p>
+        <p>Thank you for using the Portal!</p>
+    </div>
+
+    <script>
+        // Get primary section containers
+        const userManagementSection = document.getElementById('userManagementSection');
+        const evidenceSection = document.getElementById('evidenceSection');
+        const dynamicContentArea = document.getElementById('dynamicContentArea'); // Container for sections
+
+        // Main Navigation Buttons
+        const userManagementBtn = document.getElementById('userManagementBtn');
+        const evidenceSectionBtn = document.getElementById('evidenceSectionBtn');
+
+        // Get all modal elements
+        const profileDetails = document.getElementById('profileDetails');
+        const editProfileForm = document.getElementById('editProfileForm');
+        const submitNewEvidenceModal = document.getElementById('submitNewEvidenceModal');
+        const viewMySubmissionsModal = document.getElementById('viewMySubmissionsModal');
+        const editSubmissionModal = document.getElementById('editSubmissionModal');
+        const deleteSubmissionModal = document.getElementById('deleteSubmissionModal');
+        const reuploadFileModal = document.getElementById('reuploadFileModal');
+        const downloadSubmissionModal = document.getElementById('downloadSubmissionModal');
+        const checkSubmissionStatusModal = document.getElementById('checkSubmissionStatusModal');
+        const contactSupportModal = document.getElementById('contactSupportModal');
+        const loggedOffMessage = document.getElementById('loggedOffMessage');
+        const mainContent = document.getElementById('mainContent');
+
+        // Explicitly hide all modals and logged off message on script load
+        const allModals = [
+            profileDetails, editProfileForm, submitNewEvidenceModal, viewMySubmissionsModal,
+            editSubmissionModal, deleteSubmissionModal, reuploadFileModal,
+            downloadSubmissionModal, checkSubmissionStatusModal, contactSupportModal,
+            loggedOffMessage
+        ];
+        allModals.forEach(modal => modal.style.display = 'none');
+
+        // Global variable to track the currently active main section
+        let currentActiveSection = null; // Will store the element reference (userManagementSection or evidenceSection)
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // User Management Buttons
+            const showProfileBtn = document.getElementById('showProfileBtn');
+            const editProfileMainBtn = document.getElementById('editProfileBtn');
+            const contactSupportBtn = document.getElementById('contactSupportBtn');
+            const logOffBtn = document.getElementById('logOffBtn');
+
+            // Evidence Section Buttons
+            const submitNewEvidenceBtn = document.getElementById('submitNewEvidenceBtn');
+            const viewMySubmissionsBtn = document.getElementById('viewMySubmissionsBtn');
+            const editSubmissionBtn = document.getElementById('editSubmissionBtn');
+            const deleteSubmissionBtn = document.getElementById('deleteSubmissionBtn');
+            const reuploadFileBtn = document.getElementById('reuploadFileBtn');
+            const downloadSubmissionBtn = document.getElementById('downloadSubmissionBtn');
+            const checkSubmissionStatusBtn = document.getElementById('checkSubmissionStatusBtn');
+
+            // Close Buttons for Modals
+            const closeProfileBtn = document.getElementById('closeProfileBtn');
+            const closeEditProfileBtn = document.getElementById('closeEditProfileBtn');
+            const closeSubmitNewEvidenceBtn = document.getElementById('closeSubmitNewEvidenceBtn');
+            const closeViewMySubmissionsBtn = document.getElementById('closeViewMySubmissionsBtn');
+            const closeEditSubmissionBtn = document.getElementById('closeEditSubmissionBtn');
+            const closeDeleteSubmissionBtn = document.getElementById('closeDeleteSubmissionBtn');
+            const closeReuploadFileBtn = document.getElementById('closeReuploadFileBtn');
+            const closeDownloadSubmissionBtn = document.getElementById('closeDownloadSubmissionBtn');
+            const closeCheckSubmissionStatusBtn = document.getElementById('closeCheckSubmissionStatusBtn');
+            const closeContactSupportBtn = document.getElementById('closeContactSupportBtn');
+
+            // Back Buttons for Modals
+            const backButtons = document.querySelectorAll('.people-modal .back-button');
+
+            // List/Preview Elements for Submissions
+            const mySubmissionsList = document.getElementById('mySubmissionsList');
+            const viewSubmissionsPreview = document.getElementById('viewSubmissionsPreview');
+            const editSubmissionList = document.getElementById('editSubmissionList');
+            const editSubmissionPreview = document.getElementById('editSubmissionPreview');
+            const deleteSubmissionList = document.getElementById('deleteSubmissionList');
+            const deleteSubmissionPreview = document.getElementById('deleteSubmissionPreview');
+            const downloadSubmissionList = document.getElementById('downloadSubmissionList');
+            const downloadSubmissionPreview = document.getElementById('downloadSubmissionPreview');
+            const submissionStatusList = document.getElementById('submissionStatusList');
+
+            // Form Elements and specific buttons
+            const editProfileFormElement = editProfileForm.querySelector('form');
+            const submitNewEvidenceForm = submitNewEvidenceModal.querySelector('form');
+            const editSubmissionFormContainer = document.getElementById('editSubmissionFormContainer');
+            const editSubmissionDescription = document.getElementById('editSubmissionDescription');
+            const editSubmissionFile = document.getElementById('editSubmissionFile');
+            const saveSubmissionChangesBtn = document.getElementById('saveSubmissionChangesBtn');
+            const deleteSelectedSubmissionsBtn = document.getElementById('deleteSelectedSubmissionsBtn');
+            const reuploadFileForm = reuploadFileModal.querySelector('form');
+            const downloadSelectedSubmissionsBtn = document.getElementById('downloadSelectedSubmissionsBtn');
+            const contactSupportForm = contactSupportModal.querySelector('form');
+
+            // Chat elements
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            const chatFileUpload = document.getElementById('chatFileUpload');
+            const attachFileBtn = document.getElementById('attachFileBtn');
+            const sendChatBtn = document.getElementById('sendChatBtn');
+
+            // Sample Citizen Submissions Data
+            let citizenSubmissionsData = [
+                { id: 'sub-001', name: 'Neighborhood Noise Complaint', src: 'https://placehold.co/200x150/ADD8E6/2c3e50?text=Noise+Report', description: 'Complaint about loud music on Elm Street, 10 PM. Affecting residents on Block A.', status: 'pending' },
+                { id: 'sub-002', name: 'Pothole Report - Main St', src: 'https://placehold.co/200x150/87CEEB/2c3e50?text=Pothole', description: 'Photo of large pothole near Main St. and 1st Ave. intersection. Hazard to vehicles.', status: 'approved' },
+                { id: 'sub-003', name: 'Lost Pet Sighting', src: 'https://placehold.co/200x150/4682B4/ecf0f1?text=Lost+Pet', description: 'Sighting of a lost golden retriever with a blue collar near the park on Tuesday afternoon. Looks friendly.', status: 'rejected', rejectionReason: 'Insufficient identifying details provided. Please include a recent photo and specific time/location of sighting.' },
+                { id: 'sub-004', name: 'Public Park Vandalism', src: 'https://placehold.co/200x150/9370DB/ecf0f1?text=Vandalism', description: 'Report of graffiti on benches and playground equipment in Central Park. Needs cleanup.', status: 'pending' },
+                { id: 'sub-005', name: 'Community Event Suggestion', src: 'https://placehold.co/200x150/ADD8E6/2c3e50?text=Event+Idea', description: 'Idea for a local food festival next spring, to boost local businesses and community spirit.', status: 'approved' },
+                { id: 'sub-006', name: 'Illegal Parking Complaint', src: 'https://placehold.co/200x150/87CEEB/2c3e50?text=Parking', description: 'Vehicle blocking fire hydrant on Oak Street. Photo attached.', status: 'rejected', rejectionReason: 'License plate number not visible in the provided image. Please re-submit with clear license plate details.' }
+            ];
+
+            // Function to hide all modals (only modals, not main sections)
+            const hideAllModals = () => {
+                allModals.forEach(modal => modal.style.display = 'none');
+                // Reset edit submission form view state
+                editSubmissionFormContainer.style.display = 'none';
+                editSubmissionDescription.value = '';
+                editSubmissionFile.value = '';
+            };
+
+            // Helper to render submission lists with hover preview
+            const renderSubmissionList = (targetListElement, targetPreviewElement, data, enableSelection = true, enableFormOnSelect = false) => {
+                targetListElement.innerHTML = '';
+                targetPreviewElement.innerHTML = '<p class="preview-placeholder">Hover over or select an item to see details.</p>';
+
+                if (data.length === 0) {
+                    targetListElement.innerHTML = '<p class="text-center text-gray-500 py-4">No submissions found.</p>';
+                    return;
+                }
+
+                let selectedItemElement = null; // Track the currently selected list item
+
+                const updatePreview = (item) => {
+                    targetPreviewElement.innerHTML = '';
+                    if (item) {
+                        // Check if item.src is a data URL (e.g., from file reader) or a placeholder URL
+                        if (item.src && (item.src.startsWith('data:image/') || item.src.includes('placehold.co'))) {
+                            const img = document.createElement('img');
+                            img.src = item.src;
+                            img.alt = item.name;
+                            targetPreviewElement.appendChild(img);
+                        } else {
+                            // Fallback for non-image files or missing src
+                            const fileIcon = document.createElement('p');
+                            fileIcon.innerHTML = '📁'; // File icon
+                            fileIcon.style.fontSize = '3em';
+                            targetPreviewElement.appendChild(fileIcon);
+                        }
+                        const nameEl = document.createElement('h4');
+                        nameEl.textContent = item.name;
+                        const descriptionEl = document.createElement('p');
+                        descriptionEl.textContent = item.description || 'No description provided.';
+
+                        targetPreviewElement.appendChild(nameEl);
+                        targetPreviewElement.appendChild(descriptionEl);
+                    } else {
+                        targetPreviewElement.innerHTML = '<p class="preview-placeholder">Hover over or select an item to see details.</p>';
+                    }
+                };
+
+                data.forEach(item => {
+                    const listItem = document.createElement('li');
+                    listItem.className = 'submission-list-item';
+                    listItem.dataset.id = item.id;
+
+                    const nameStrong = document.createElement('strong');
+                    nameStrong.textContent = item.name;
+                    listItem.appendChild(nameStrong);
+
+                    const idSpan = document.createElement('span');
+                    idSpan.textContent = `ID: ${item.id}`;
+                    listItem.appendChild(idSpan);
+
+
+                    // Hover to update preview
+                    listItem.addEventListener('mouseenter', () => updatePreview(item));
+                    listItem.addEventListener('mouseleave', () => {
+                        if (selectedItemElement !== listItem) { // Only clear preview if not the selected item
+                            updatePreview(null);
+                        }
+                    });
+
+
+                    if (enableSelection) {
+                        listItem.addEventListener('click', () => {
+                            if (selectedItemElement) {
+                                selectedItemElement.classList.remove('selected');
+                            }
+                            listItem.classList.add('selected');
+                            selectedItemElement = listItem; // Update selected item
+                            updatePreview(item); // Ensure preview stays on click
+
+                            if (enableFormOnSelect) {
+                                // For edit modal, show form and pre-fill
+                                editSubmissionFormContainer.style.display = 'flex';
+                                editSubmissionModal.querySelector('h2').textContent = `Editing Submission: ${item.name || item.id}`;
+                                editSubmissionDescription.value = item.description || '';
+                                editSubmissionFile.value = ''; // Clear file input for security/privacy
+                                currentlyEditingSubmissionId = item.id;
+                            }
+                        });
+                    }
+                    targetListElement.appendChild(listItem);
+                });
+            };
+
+            // Helper to render status list items
+            const renderStatusList = (targetListElement, data) => {
+                targetListElement.innerHTML = '';
+                if (data.length === 0) {
+                    targetListElement.innerHTML = '<p class="text-center text-gray-500 p-4">No submissions to check status for.</p>';
+                    return;
+                }
+                data.forEach(item => {
+                    const listItem = document.createElement('li');
+                    let statusEmoji, statusClass;
+                    switch (item.status) {
+                        case 'approved':
+                            statusEmoji = '✅';
+                            statusClass = 'approved';
+                            break;
+                        case 'pending':
+                            statusEmoji = '⏳';
+                            statusClass = 'pending';
+                            break;
+                        case 'rejected':
+                            statusEmoji = '❌';
+                            statusClass = 'rejected';
+                            break;
+                        default:
+                            statusEmoji = '❓';
+                            statusClass = '';
+                    }
+
+                    listItem.innerHTML = `
+                        <span>${item.name} (ID: ${item.id})</span>
+                        <span class="status-indicator ${statusClass}">${statusEmoji} ${item.status.toUpperCase()}</span>
+                    `;
+
+                    if (item.status === 'rejected' && item.rejectionReason) {
+                        const reasonButton = document.createElement('button');
+                        reasonButton.textContent = 'Why Rejected?';
+                        reasonButton.addEventListener('click', (e) => {
+                            e.stopPropagation(); // Prevent list item click
+                            const existingReasonDiv = listItem.querySelector('.rejection-reason');
+                            if (existingReasonDiv) {
+                                existingReasonDiv.remove();
+                            } else {
+                                const reasonDiv = document.createElement('div');
+                                reasonDiv.className = 'rejection-reason';
+                                reasonDiv.textContent = item.rejectionReason;
+                                listItem.appendChild(reasonDiv);
+                                // Scroll to show the reason if it's off-screen
+                                reasonDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }
+                        });
+                        listItem.querySelector('.status-indicator').appendChild(reasonButton);
+                    }
+                    targetListElement.appendChild(listItem);
+                });
+            };
+
+            // --- Primary Section Navigation ---
+            userManagementBtn.addEventListener('click', () => {
+                hideAllModals(); // Hide any open modals
+                dynamicContentArea.style.display = 'block'; // Show the container for sections
+                userManagementSection.style.display = 'block'; // Show User Management section
+                evidenceSection.style.display = 'none'; // Hide Evidence section
+                currentActiveSection = userManagementSection; // Set active section
+            });
+
+            evidenceSectionBtn.addEventListener('click', () => {
+                hideAllModals(); // Hide any open modals
+                dynamicContentArea.style.display = 'block'; // Show the container for sections
+                evidenceSection.style.display = 'block'; // Show Evidence section
+                userManagementSection.style.display = 'none'; // Hide User Management section
+                currentActiveSection = evidenceSection; // Set active section
+            });
+
+
+            // --- Event Listeners for User Management Buttons ---
+
+            // Show Profile
+            showProfileBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals(); // Only hide modals, not main sections
+                profileDetails.style.display = 'block';
+            });
+            closeProfileBtn.addEventListener('click', () => {
+                profileDetails.style.display = 'none';
+            });
+
+            // Edit Profile Form
+            editProfileMainBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                // Pre-fill form with current profile data (simulated)
+                document.getElementById('editName').value = profileDetails.querySelector('p:nth-of-type(1) span').textContent;
+                document.getElementById('editCitizenID').value = profileDetails.querySelector('p:nth-of-type(2) span').textContent;
+                document.getElementById('editEmail').value = profileDetails.querySelector('p:nth-of-type(3) span').textContent;
+                document.getElementById('editPhoneNumber').value = profileDetails.querySelector('p:nth-of-type(4) span').textContent;
+                document.getElementById('editAddress').value = profileDetails.querySelector('p:nth-of-type(5) span').textContent;
+                editProfileForm.style.display = 'block';
+            });
+            closeEditProfileBtn.addEventListener('click', () => {
+                editProfileForm.style.display = 'none';
+            });
+            editProfileFormElement.addEventListener('submit', (event) => {
+                event.preventDefault();
+                // Update profile details on the page (simulated)
+                profileDetails.querySelector('p:nth-of-type(1) span').textContent = document.getElementById('editName').value;
+                profileDetails.querySelector('p:nth-of-type(3) span').textContent = document.getElementById('editEmail').value;
+                profileDetails.querySelector('p:nth-of-type(4) span').textContent = document.getElementById('editPhoneNumber').value;
+                profileDetails.querySelector('p:nth-of-type(5) span').textContent = document.getElementById('editAddress').value;
+                console.log('Citizen Profile updated!');
+                editProfileForm.style.display = 'none';
+            });
+
+            // Contact Support - Chat Interface
+            contactSupportBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                contactSupportModal.style.display = 'flex'; // Use flex for chat modal content
+                chatMessages.scrollTop = chatMessages.scrollHeight; // Scroll to bottom on open
+            });
+            closeContactSupportBtn.addEventListener('click', () => {
+                contactSupportModal.style.display = 'none';
+            });
+
+            // Chat Logic
+            const addMessage = (text, type, file = null) => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message-bubble ${type}`;
+                if (file) {
+                    const fileLink = document.createElement('a');
+                    fileLink.href = URL.createObjectURL(file);
+                    fileLink.download = file.name;
+                    fileLink.textContent = `📎 ${file.name}`;
+                    fileLink.classList.add('text-white', 'underline', 'block'); // Tailwind classes for link styling
+                    messageDiv.appendChild(fileLink);
+                    if (text) {
+                        const textSpan = document.createElement('span');
+                        textSpan.textContent = ` ${text}`; // Add space before text if both exist
+                        messageDiv.appendChild(textSpan);
+                    }
+                } else {
+                    messageDiv.textContent = text;
+                }
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to bottom
+            };
+
+            sendChatBtn.addEventListener('click', () => {
+                const messageText = chatInput.value.trim();
+                const file = chatFileUpload.files[0];
+
+                if (messageText || file) {
+                    addMessage(messageText, 'user', file);
+                    chatInput.value = '';
+                    chatFileUpload.value = ''; // Clear file input
+                    // Simulate a simple system response after a short delay
+                    setTimeout(() => {
+                        addMessage('Thank you for your message. We will get back to you shortly.', 'system');
+                    }, 1000);
+                }
+            });
+
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendChatBtn.click();
+                }
+            });
+
+            attachFileBtn.addEventListener('click', () => {
+                chatFileUpload.click(); // Trigger the hidden file input
+            });
+
+            chatFileUpload.addEventListener('change', () => {
+                const file = chatFileUpload.files[0];
+                if (file) {
+                    // Optionally display file name in input or confirm it's ready
+                    chatInput.value = `File selected: ${file.name}`;
+                    // You could also auto-send here if desired, or wait for user to type and click send
+                }
+            });
+
+            // --- Event Listeners for Evidence Section Buttons ---
+
+            // Submit New Evidence
+            submitNewEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                submitNewEvidenceModal.style.display = 'block';
+                document.getElementById('submissionFile').value = '';
+                document.getElementById('submissionDescription').value = '';
+            });
+            closeSubmitNewEvidenceBtn.addEventListener('click', () => {
+                submitNewEvidenceModal.style.display = 'none';
+            });
+            submitNewEvidenceForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const fileInput = document.getElementById('submissionFile');
+                const description = document.getElementById('submissionDescription').value;
+
+                if (fileInput.files.length > 0) {
+                    Array.from(fileInput.files).forEach(file => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const newId = 'sub-' + (Date.now() + Math.random()).toFixed(0);
+                            citizenSubmissionsData.push({ id: newId, name: file.name, src: e.target.result, description: description || `Uploaded file: ${file.name}`, status: 'pending' });
+                            console.log(`Submitted new evidence: ${file.name} with description: ${description}`);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                } else {
+                    const newId = 'sub-' + (Date.now() + Math.random()).toFixed(0);
+                    citizenSubmissionsData.push({ id: newId, name: 'Text Submission', src: 'https://placehold.co/200x150/A7D9EB/334155?text=No+File', description: description || 'No file provided, text submission', status: 'pending' });
+                    console.log('No files selected, added placeholder with description:', description);
+                }
+                fileInput.value = '';
+                document.getElementById('submissionDescription').value = '';
+                submitNewEvidenceModal.style.display = 'none';
+                console.log('Submission form completed.');
+            });
+
+
+            // View My Submissions
+            viewMySubmissionsBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderSubmissionList(mySubmissionsList, viewSubmissionsPreview, citizenSubmissionsData);
+                viewMySubmissionsModal.style.display = 'flex'; // Use flex for list/preview layout
+            });
+            closeViewMySubmissionsBtn.addEventListener('click', () => {
+                viewMySubmissionsModal.style.display = 'none';
+            });
+
+            // Edit Submission
+            let currentlyEditingSubmissionId = null;
+            editSubmissionBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                editSubmissionFormContainer.style.display = 'none'; // Hide form initially
+                currentlyEditingSubmissionId = null;
+
+                renderSubmissionList(editSubmissionList, editSubmissionPreview, citizenSubmissionsData, true, true); // Enable selection and form on select
+                editSubmissionModal.style.display = 'flex'; // Use flex for list/preview layout
+            });
+
+            closeEditSubmissionBtn.addEventListener('click', () => {
+                editSubmissionModal.style.display = 'none';
+            });
+
+            saveSubmissionChangesBtn.addEventListener('click', () => {
+                if (currentlyEditingSubmissionId) {
+                    const subIndex = citizenSubmissionsData.findIndex(e => e.id === currentlyEditingSubmissionId);
+                    if (subIndex !== -1) {
+                        citizenSubmissionsData[subIndex].description = editSubmissionDescription.value;
+
+                        const newFile = editSubmissionFile.files[0];
+                        if (newFile) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                citizenSubmissionsData[subIndex].src = e.target.result;
+                                citizenSubmissionsData[subIndex].name = newFile.name; // Update name if file is replaced
+                                console.log(`Submission ${currentlyEditingSubmissionId} updated with new file and description.`);
+                                hideAllModals();
+                            };
+                            reader.readAsDataURL(newFile);
+                        } else {
+                            console.log(`Submission ${currentlyEditingSubmissionId} description updated.`);
+                            hideAllModals();
+                        }
+                    }
+                } else {
+                    console.log('No submission selected for editing.');
+                }
+            });
+
+            // Delete Submission
+            deleteSubmissionBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderSubmissionList(deleteSubmissionList, deleteSubmissionPreview, citizenSubmissionsData, true); // Enable selection
+                deleteSubmissionModal.style.display = 'flex'; // Use flex for list/preview layout
+            });
+            closeDeleteSubmissionBtn.addEventListener('click', () => {
+                deleteSubmissionModal.style.display = 'none';
+            });
+            deleteSelectedSubmissionsBtn.addEventListener('click', () => {
+                const selectedItems = Array.from(deleteSubmissionList.querySelectorAll('.submission-list-item.selected'));
+                if (selectedItems.length === 0) {
+                    console.log('No submissions selected for deletion.');
+                    return;
+                }
+
+                const selectedIds = selectedItems.map(item => item.dataset.id);
+                citizenSubmissionsData = citizenSubmissionsData.filter(item => !selectedIds.includes(item.id));
+                console.log(`Deleted submissions with IDs: ${selectedIds.join(', ')}`);
+
+                renderSubmissionList(deleteSubmissionList, deleteSubmissionPreview, citizenSubmissionsData, true);
+                // Also re-render other relevant lists if open (e.g., viewMySubmissionsModal)
+                if (viewMySubmissionsModal.style.display === 'flex') {
+                    renderSubmissionList(mySubmissionsList, viewSubmissionsPreview, citizenSubmissionsData);
+                }
+            });
+
+            // Re-upload File
+            reuploadFileBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                reuploadFileModal.style.display = 'block';
+                document.getElementById('reuploadExistingId').value = '';
+                document.getElementById('reuploadFile').value = '';
+                document.getElementById('reuploadDescription').value = '';
+            });
+            closeReuploadFileBtn.addEventListener('click', () => {
+                reuploadFileModal.style.display = 'none';
+            });
+            reuploadFileForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const existingId = document.getElementById('reuploadExistingId').value;
+                const newFile = document.getElementById('reuploadFile').files[0];
+                const newDescription = document.getElementById('reuploadDescription').value;
+
+                if (!newFile) {
+                    console.log('Please select a new file to re-upload.');
+                    return;
+                }
+
+                const subIndex = citizenSubmissionsData.findIndex(e => e.id === existingId);
+                if (subIndex === -1) {
+                    console.log(`Submission with ID '${existingId}' not found for re-upload.`);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    citizenSubmissionsData[subIndex].src = e.target.result;
+                    citizenSubmissionsData[subIndex].name = newFile.name; // Update name with new file's name
+                    if (newDescription) {
+                        citizenSubmissionsData[subIndex].description = newDescription;
+                    }
+                    citizenSubmissionsData[subIndex].status = 'pending'; // Status might change to pending after re-upload
+                    console.log(`Submission '${existingId}' re-uploaded with new file and description.`);
+                    hideAllModals();
+                };
+                reader.readAsDataURL(newFile);
+            });
+
+            // Download Submission
+            downloadSubmissionBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderSubmissionList(downloadSubmissionList, downloadSubmissionPreview, citizenSubmissionsData, true); // Enable selection
+                downloadSubmissionModal.style.display = 'flex'; // Use flex for list/preview layout
+            });
+            closeDownloadSubmissionBtn.addEventListener('click', () => {
+                downloadSubmissionModal.style.display = 'none';
+            });
+            downloadSelectedSubmissionsBtn.addEventListener('click', () => {
+                const selectedItems = Array.from(downloadSubmissionList.querySelectorAll('.submission-list-item.selected'));
+                if (selectedItems.length === 0) {
+                    console.log('No submissions selected for download.');
+                    return;
+                }
+
+                const selectedIds = selectedItems.map(item => item.dataset.id);
+                console.log(`Simulating download for submissions with IDs: ${selectedIds.join(', ')}`);
+                selectedItems.forEach(item => item.classList.remove('selected'));
+                console.log('Download simulation complete. Items deselected.');
+            });
+
+            // Check Submission Status
+            checkSubmissionStatusBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderStatusList(submissionStatusList, citizenSubmissionsData);
+                checkSubmissionStatusModal.style.display = 'flex'; // Set to flex for correct layout
+            });
+            closeCheckSubmissionStatusBtn.addEventListener('click', () => {
+                checkSubmissionStatusModal.style.display = 'none';
+            });
+
+
+            // --- Log Off Logic ---
+            logOffBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals(); // Close all modals
+                dynamicContentArea.style.display = 'none'; // Hide the dynamic content area
+                mainContent.style.display = 'none'; // Hide the main portal content container
+
+                loggedOffMessage.style.display = 'block'; // Make the message element visible
+                setTimeout(() => {
+                    loggedOffMessage.classList.add('show'); // Add class to trigger fade-in
+                }, 10); // A small delay to ensure display:block applies before transition
+
+                // Hide the message after a delay and clear the screen
+                setTimeout(() => {
+                    loggedOffMessage.classList.remove('show'); // Trigger fade-out
+                    loggedOffMessage.style.display = 'none'; // Finally hide it after transition
+                    // After logging off, revert to only showing the two main navigation buttons
+                    mainContent.style.display = 'flex'; // Show main container
+                    userManagementSection.style.display = 'none'; // Ensure sections are hidden
+                    evidenceSection.style.display = 'none';
+                }, 3000); // Message displayed for 3 seconds, then fades out
+            });
+
+            // Global Click Listener to Close Modals (when clicking outside)
+            document.addEventListener('click', (event) => {
+                const modals = [
+                    profileDetails, editProfileForm, submitNewEvidenceModal, viewMySubmissionsModal,
+                    editSubmissionModal, deleteSubmissionModal, reuploadFileModal,
+                    downloadSubmissionModal, checkSubmissionStatusModal, contactSupportModal
+                ];
+
+                modals.forEach(modal => {
+                    // Check if modal is visible and click is outside the modal content AND not on its trigger button
+                    const modalTriggers = {
+                        profileDetails: showProfileBtn,
+                        editProfileForm: editProfileMainBtn,
+                        submitNewEvidenceModal: submitNewEvidenceBtn,
+                        viewMySubmissionsModal: viewMySubmissionsBtn,
+                        editSubmissionModal: editSubmissionBtn,
+                        deleteSubmissionModal: deleteSubmissionBtn,
+                        reuploadFileModal: reuploadFileBtn,
+                        downloadSubmissionModal: downloadSubmissionBtn,
+                        checkSubmissionStatusModal: checkSubmissionStatusBtn,
+                        contactSupportModal: contactSupportBtn
+                    };
+
+                    const trigger = modalTriggers[modal.id];
+
+                    if (window.getComputedStyle(modal).display !== 'none' &&
+                        !modal.contains(event.target) &&
+                        !(trigger && trigger.contains(event.target)))
+                    {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+
+            // Prevent clicks inside modals from propagating and closing them (already implemented but good to review)
+            allModals.forEach(modal => {
+                if (modal !== loggedOffMessage) { // Exclude the logged off message from this
+                    modal.addEventListener('click', (event) => event.stopPropagation());
+                }
+            });
+
+            // --- Back Button Logic ---
+            backButtons.forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const parentModal = event.target.closest('.people-modal');
+                    const parentSectionId = event.target.dataset.modalParent;
+
+                    if (parentModal) {
+                        parentModal.style.display = 'none'; // Hide current modal
+                    }
+
+                    if (parentSectionId) {
+                        const parentSection = document.getElementById(parentSectionId);
+                        if (parentSection) {
+                            dynamicContentArea.style.display = 'block'; // Ensure dynamic area is visible
+                            // Hide the other section to ensure only one is shown
+                            if (parentSection.id === 'userManagementSection') {
+                                evidenceSection.style.display = 'none';
+                            } else {
+                                userManagementSection.style.display = 'none';
+                            }
+                            parentSection.style.display = 'block'; // Show the specific parent section
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

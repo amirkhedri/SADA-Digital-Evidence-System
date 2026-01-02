@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Judicial Officer Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Define keyframe animations for buttons */
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(199, 178, 206, 0.4); /* Muted purple */
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(199, 178, 206, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(199, 178, 206, 0);
+            }
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif; /* A more formal, readable font */
+            background-color: #1a1a2e; /* Deep dark purple-blue */
+            color: #e0e0e0; /* Light grey for general text */
+            margin: 0;
+            padding: 0;
+            display: grid; /* Use grid for main layout */
+            grid-template-columns: 280px 1fr; /* Fixed sidebar width, rest for main content */
+            min-height: 100vh;
+            /* Background image: Scales of Justice in a dark, professional setting */
+            background-image: url('https://images.unsplash.com/photo-1590209219088-755734268e37?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwzNTkyMHwxfDN8cmFuZG9tfHx8fHx8fHx8fDE2ODczODczNjU&ixlib=rb-4.0.3&q=80&w=1080');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            overflow-y: auto; /* Allow scrolling for small screens if content exceeds viewport */
+        }
+        .sidebar {
+            background-color: rgba(26, 26, 46, 0.98); /* Almost opaque dark purple-blue for sidebar */
+            padding: 2rem 1.5rem;
+            border-right: 2px solid #8e44ad; /* Regal purple border */
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.5); /* Shadow for separation */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto; /* Scrollable sidebar if content is long */
+        }
+        .main-content {
+            background-color: rgba(26, 26, 46, 0.95); /* Slightly transparent dark purple-blue for content */
+            padding: 2rem 3rem;
+            text-align: center;
+            overflow-y: auto; /* Allow scrolling for main content */
+        }
+        h1 {
+            font-family: 'Playfair Display', serif; /* Elegant font for heading */
+            font-size: 3.5rem; /* Larger heading */
+            font-weight: 700;
+            margin-bottom: 2.5rem;
+            color: #c7b2ce; /* Muted purple color */
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.8); /* Darker text shadow */
+            grid-column: 1 / -1; /* Span across both columns in main grid */
+            align-self: start; /* Align to the start of the grid row */
+        }
+        .sidebar-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem; /* Smaller title for sidebar sections */
+            font-weight: 700;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            color: #c7b2ce; /* Muted purple */
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(142, 68, 173, 0.3);
+            padding-bottom: 0.5rem;
+            width: 100%;
+            text-align: center;
+        }
+        .button-group-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem; /* Space between vertical buttons */
+            margin-bottom: 1.5rem;
+            width: 100%; /* Take full width of sidebar */
+            align-items: center;
+        }
+        .button-group-vertical button {
+            background-color: #8e44ad; /* Regal purple */
+            color: #e0e0e0; /* Light grey text */
+            padding: 1.2rem; /* Uniform padding for circular shape */
+            border-radius: 50%; /* Make buttons circular */
+            width: 80px; /* Fixed width for circular button */
+            height: 80px; /* Fixed height for circular button */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.85rem; /* Smaller font for circular buttons */
+            text-align: center;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            line-height: 1.2; /* Adjust line height for multiline text in circular buttons */
+            word-break: break-word; /* Allow text to wrap */
+        }
+        .button-group-vertical button:hover {
+            background-color: #6c3483; /* Darker purple on hover */
+            transform: translateY(-5px) scale(1.05); /* More lift and scale */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            animation: pulse-border 1.5s infinite; /* Apply pulse animation on hover */
+        }
+        .button-group-vertical button:active {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Main Content Section Title */
+        .main-section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #c7b2ce;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border-bottom: 2px solid rgba(142, 68, 173, 0.4);
+            padding-bottom: 0.8rem;
+        }
+
+        /* Case Files Panel (Hover-activated) */
+        .case-files-panel {
+            background-color: rgba(36, 36, 60, 0.8); /* Slightly lighter background for the panel */
+            border-radius: 0.75rem;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(142, 68, 173, 0.3);
+            margin: 2rem auto; /* Center the panel in main content */
+            max-width: 90%;
+            width: 800px; /* Fixed width for the panel */
+            max-height: 100px; /* Initially collapsed height */
+            overflow: hidden;
+            transition: max-height 0.7s ease-out, background-color 0.3s ease;
+            position: relative;
+            cursor: pointer; /* Indicate it's interactive */
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+        }
+        .case-files-panel-header {
+            padding: 1.2rem 1.5rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #c7b2ce;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(142, 68, 173, 0.15); /* Light purple tint for header */
+            border-bottom: 1px solid rgba(142, 68, 173, 0.3);
+            transition: background-color 0.3s ease;
+        }
+        .case-files-panel-header:hover {
+            background-color: rgba(142, 68, 173, 0.25);
+        }
+        .case-files-panel.expanded {
+            max-height: 80vh; /* Expanded height, allowing overflow scroll */
+            cursor: default;
+        }
+        .case-files-panel .document-grid-container {
+            padding: 1.5rem;
+            max-height: calc(80vh - 70px); /* Adjust height to fit header */
+            overflow-y: auto; /* Scrollable content inside expanded panel */
+            display: none; /* Hidden by default, shown when expanded */
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+        .case-files-panel.expanded .document-grid-container {
+            display: block; /* Show when expanded */
+            opacity: 1;
+        }
+        .case-files-panel-header span {
+            transition: transform 0.3s ease;
+        }
+        .case-files-panel.expanded .case-files-panel-header span {
+            transform: rotate(90deg); /* Rotate arrow when expanded */
+        }
+
+        /* Modal common styles (for pop-ups) */
+        .judicial-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(30, 30, 50, 0.98);
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), 0 0 100px rgba(142, 68, 173, 0.3);
+            z-index: 1000;
+            width: 90%;
+            max-width: 700px;
+            text-align: left;
+            display: none;
+            border: 1px solid #8e44ad;
+            box-sizing: border-box;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .judicial-modal h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            color: #c7b2ce;
+            text-align: center;
+        }
+        .judicial-modal .close-button {
+            background-color: #c7b2ce;
+            color: #1a1a2e;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .judicial-modal .close-button:hover {
+            background-color: #e0e0e0;
+            transform: scale(1.1);
+        }
+
+        /* Profile details specific styles */
+        .profile-details-container p {
+            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px dashed rgba(199, 178, 206, 0.2);
+        }
+        .profile-details-container p:last-child {
+            border-bottom: none;
+        }
+        .profile-details-container p strong {
+            color: #e0e0e0;
+            width: 40%;
+        }
+        .profile-details-container p span {
+            color: #b0b0b0;
+            width: 60%;
+            text-align: right;
+        }
+
+        /* Form specific styles */
+        .modal-form label {
+            display: block;
+            margin-bottom: 0.7rem;
+            font-weight: 500;
+            color: #e0e0e0;
+            text-align: left;
+        }
+        .modal-form input[type="text"],
+        .modal-form input[type="file"],
+        .modal-form textarea {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #5a4863;
+            background-color: #362e3d;
+            color: #e0e0e0;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .modal-form input[type="text"]:focus,
+        .modal-form input[type="file"]:focus,
+        .modal-form textarea:focus {
+            outline: none;
+            border-color: #c7b2ce;
+            box-shadow: 0 0 10px rgba(199, 178, 206, 0.5);
+        }
+        .modal-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .modal-form .submit-button {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background-color: #8e44ad;
+            color: #e0e0e0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .modal-form .submit-button:hover {
+            background-color: #6c3483;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Document/Evidence Gallery/List common styles */
+        .document-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.2rem;
+            padding: 0; /* No padding here, handled by container */
+            overflow: hidden; /* Hide overflow until expanded */
+            background-color: transparent; /* No background for grid itself */
+        }
+        .document-item {
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 0.6rem;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            background-color: rgba(54, 46, 61, 0.7);
+        }
+        .document-item img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            display: block;
+            border-radius: 0.5rem;
+        }
+        .document-item.selected {
+            border-color: #c7b2ce;
+            box-shadow: 0 0 15px rgba(199, 178, 206, 0.6);
+            transform: scale(1.05);
+        }
+        .document-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 10px rgba(199, 178, 206, 0.4);
+        }
+        .document-item-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #e0e0e0;
+            font-size: 0.85rem;
+            padding: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .document-item:hover .document-item-overlay {
+            opacity: 1;
+        }
+
+        .document-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .document-actions button {
+            background-color: #8e44ad;
+            color: #e0e0e0;
+            padding: 0.7rem 1.4rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            border: none;
+        }
+        .document-actions button:hover {
+            background-color: #6c3483;
+            transform: translateY(-2px);
+        }
+
+        /* Edit Evidence nested form state */
+        .edit-document-form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(142, 68, 173, 0.2);
+        }
+
+        /* Status List specific styles */
+        .status-list {
+            list-style: none;
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+            background-color: rgba(142, 68, 173, 0.1); /* Light purple tint for status list background */
+            border-radius: 0.5rem;
+            border: 1px solid rgba(142, 68, 173, 0.2);
+        }
+        .status-list li {
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.7rem;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            background-color: rgba(255, 255, 255, 0.03); /* Subtle tint for list items */
+            transition: background-color 0.2s ease;
+        }
+        .status-list li:hover {
+            background-color: rgba(142, 68, 173, 0.2); /* Deeper tint on hover */
+        }
+        .status-list li span:first-child {
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+        .status-list li .status-indicator {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .status-list li .status-indicator.approved {
+            color: #34D399; /* Tailwind green-400 */
+        }
+        .status-list li .status-indicator.pending {
+            color: #FBBF24; /* Tailwind amber-400 */
+        }
+        .status-list li .status-indicator.rejected {
+            color: #EF4444; /* Tailwind red-500 */
+        }
+
+        /* Logged off message style */
+        .logged-off-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.98);
+            color: #c7b2ce;
+            padding: 4rem 5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 120px rgba(142, 68, 173, 0.4);
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10000;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-out;
+            border: 3px solid #8e44ad;
+        }
+        .logged-off-message.show {
+            opacity: 1;
+        }
+        .logged-off-message p {
+            margin: 0;
+            text-shadow: 1px 1px 8px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 900px) {
+            body {
+                grid-template-columns: 1fr; /* Stack columns on smaller screens */
+            }
+            .sidebar {
+                border-right: none;
+                border-bottom: 2px solid #8e44ad; /* Border at bottom of sidebar */
+                padding: 1.5rem;
+                flex-direction: row; /* Horizontal layout for sidebar items */
+                flex-wrap: wrap; /* Allow items to wrap */
+                justify-content: center;
+                gap: 1rem; /* Space between buttons */
+            }
+            .sidebar-title {
+                display: none; /* Hide sidebar titles on smaller screens */
+            }
+            .button-group-vertical {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1rem;
+                margin-bottom: 0.5rem;
+            }
+            .button-group-vertical button {
+                width: 70px;
+                height: 70px;
+                font-size: 0.75rem;
+                padding: 0.8rem; /* Adjust padding for smaller circular buttons */
+            }
+            .main-content {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+                margin-bottom: 1.5rem;
+            }
+            .main-section-title {
+                font-size: 1.8rem;
+                margin-top: 1.5rem;
+            }
+            .case-files-panel {
+                max-width: 95%;
+                width: auto; /* Allow panel to fill width */
+            }
+            .case-files-panel.expanded {
+                max-height: 70vh; /* Adjust expanded height for smaller screens */
+            }
+            .judicial-modal {
+                width: 95%;
+                padding: 2rem;
+            }
+            .judicial-modal h2 {
+                font-size: 2rem;
+            }
+            .profile-details-container p,
+            .status-list li {
+                font-size: 1rem;
+            }
+            .document-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+            .document-item img {
+                height: 90px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                padding: 1rem 0.5rem;
+                gap: 0.8rem;
+            }
+            .button-group-vertical {
+                gap: 0.8rem;
+            }
+            .button-group-vertical button {
+                width: 60px;
+                height: 60px;
+                font-size: 0.65rem;
+                padding: 0.5rem;
+            }
+            .main-content {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+            }
+            .main-section-title {
+                font-size: 1.5rem;
+                margin-top: 1rem;
+                margin-bottom: 1rem;
+            }
+            .case-files-panel.expanded {
+                max-height: 60vh;
+            }
+            .judicial-modal {
+                padding: 1.5rem;
+            }
+            .judicial-modal h2 {
+                font-size: 1.8rem;
+            }
+            .profile-details-container p,
+            .status-list li {
+                flex-direction: column;
+                align-items: flex-start;
+                font-size: 0.95rem;
+            }
+            .profile-details-container p strong,
+            .profile-details-container p span {
+                width: 100%;
+                text-align: left;
+            }
+            .document-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            }
+            .document-item img {
+                height: 70px;
+            }
+            .logged-off-message {
+                font-size: 1.8rem;
+                padding: 2.5rem 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h1 class="text-3xl font-bold mb-8 text-center text-c7b2ce">Judicial Portal</h1>
+
+        <!-- Case & Evidence Management Section -->
+        <div class="sidebar-title">Case & Evidence</div>
+        <div class="button-group-vertical">
+            <button id="viewCaseFilesBtn">View Case Files</button>
+            <button id="uploadEvidenceBtn">Upload Evidence</button>
+            <button id="editCaseFileBtn">Edit Case File</button>
+            <button id="deleteRecordBtn">Delete Record</button>
+            <button id="reuploadDocumentBtn">Re-upload Document</button>
+            <button id="downloadDocumentBtn">Download Document</button>
+        </div>
+
+        <!-- Personal & Approval Section -->
+        <div class="sidebar-title">Personal & Approval</div>
+        <div class="button-group-vertical">
+            <button id="showProfileBtn">Show Profile</button>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="checkApprovalStatusBtn">Check Status</button>
+        </div>
+
+        <!-- Support & Security Section -->
+        <div class="sidebar-title">Support & Security</div>
+        <div class="button-group-vertical">
+            <button id="contactSupportBtn">Contact Support</button>
+            <button id="logOffBtn">Log Off</button>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="main-section-title">Overview</div>
+
+        <!-- Case Files Panel (Hover-activated/Toggleable) -->
+        <div id="caseFilesPanel" class="case-files-panel">
+            <div class="case-files-panel-header">
+                Case Files & Evidence
+                <span>&#9654;</span> <!-- Right-pointing triangle initially -->
+            </div>
+            <div class="document-grid-container">
+                <div class="document-grid" id="caseFilesGrid">
+                    <!-- Case files/evidence will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals (Overlay for specific actions) -->
+
+        <!-- Profile Details Modal (Hidden by default) -->
+        <div id="profileDetails" class="judicial-modal profile-details-container">
+            <button class="close-button" id="closeProfileBtn">X</button>
+            <h2>Judicial Officer Profile</h2>
+            <p><strong>Name:</strong> <span>Judge Eleanor Vance</span></p>
+            <p><strong>Judicial ID:</strong> <span>JD987654321</span></p>
+            <p><strong>Court Type:</strong> <span>High Court - Criminal Division</span></p>
+            <p><strong>Years of Service:</strong> <span>15</span></p>
+            <p><strong>Contact:</strong> <span>(+1) 555 123 4567</span></p>
+        </div>
+
+        <!-- Edit Profile Modal (Hidden by default) -->
+        <div id="editProfileForm" class="judicial-modal modal-form">
+            <button class="close-button" id="closeEditProfileBtn">X</button>
+            <h2>Edit Judicial Profile</h2>
+            <form>
+                <label for="editName">Name:</label>
+                <input type="text" id="editName" value="Judge Eleanor Vance">
+
+                <label for="editJudicialID">Judicial ID:</label>
+                <input type="text" id="editJudicialID" value="JD987654321">
+
+                <label for="editCourtType">Court Type:</label>
+                <input type="text" id="editCourtType" value="High Court - Criminal Division">
+
+                <label for="editYearsService">Years of Service:</label>
+                <input type="text" id="editYearsService" value="15">
+
+                <label for="editContact">Contact Number:</label>
+                <input type="text" id="editContact" value="(+1) 555 123 4567">
+
+                <button type="submit" class="submit-button">Update Profile</button>
+            </form>
+        </div>
+
+        <!-- Upload New Evidence Modal (Hidden by default) -->
+        <div id="uploadEvidenceModal" class="judicial-modal modal-form">
+            <button class="close-button" id="closeUploadEvidenceBtn">X</button>
+            <h2>Upload New Evidence/Document</h2>
+            <form>
+                <label for="uploadFile">Select File(s):</label>
+                <input type="file" id="uploadFile" accept="image/*,video/*,application/pdf,.doc,.docx" multiple>
+
+                <label for="uploadDescription">Description:</label>
+                <textarea id="uploadDescription" placeholder="Enter description, case reference, or notes..."></textarea>
+
+                <button type="submit" class="submit-button">Upload File</button>
+            </form>
+        </div>
+
+        <!-- Edit Case File Modal (Hidden by default) -->
+        <div id="editCaseFileModal" class="judicial-modal">
+            <button class="close-button" id="closeEditCaseFileBtn">X</button>
+            <h2>Edit Case File Details</h2>
+            <div id="editCaseFileGrid" class="document-grid">
+                <!-- Select file to edit -->
+            </div>
+            <div id="editCaseFileFormContainer" style="display: none;" class="edit-document-form-container">
+                <h3>Edit Selected Document</h3>
+                <label for="editDocumentDescription">Description/Notes:</label>
+                <textarea id="editDocumentDescription" placeholder="Edit document description or add notes..."></textarea>
+                <label for="editDocumentFile">Replace File (Optional):</label>
+                <input type="file" id="editDocumentFile" accept="image/*,video/*,application/pdf,.doc,.docx">
+                <button class="submit-button" id="saveDocumentChangesBtn">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- Delete Record Modal (Hidden by default) -->
+        <div id="deleteRecordModal" class="judicial-modal">
+            <button class="close-button" id="closeDeleteRecordBtn">X</button>
+            <h2>Delete Case Records</h2>
+            <div class="document-grid" id="deleteRecordGrid">
+                <!-- Select file to delete -->
+            </div>
+            <div class="document-actions">
+                <button id="deleteSelectedRecordsBtn">Delete Selected</button>
+            </div>
+        </div>
+
+        <!-- Re-upload Document Modal (Hidden by default) -->
+        <div id="reuploadDocumentModal" class="judicial-modal modal-form">
+            <button class="close-button" id="closeReuploadDocumentBtn">X</button>
+            <h2>Re-upload Document (Replace Existing)</h2>
+            <p>Select an existing document record to replace its file and/or details.</p>
+            <form>
+                <label for="reuploadExistingId">Existing Document ID (for demo):</label>
+                <input type="text" id="reuploadExistingId" placeholder="e.g., case-001">
+
+                <label for="reuploadFile">Select New File:</label>
+                <input type="file" id="reuploadFile" accept="image/*,video/*,application/pdf,.doc,.docx" required>
+
+                <label for="reuploadDescription">New Description (Optional):</label>
+                <textarea id="reuploadDescription" placeholder="Enter new description or updated notes..."></textarea>
+
+                <button type="submit" class="submit-button">Re-upload Document</button>
+            </form>
+        </div>
+
+        <!-- Download Document Modal (Hidden by default) -->
+        <div id="downloadDocumentModal" class="judicial-modal">
+            <button class="close-button" id="closeDownloadDocumentBtn">X</button>
+            <h2>Download Case Documents</h2>
+            <div class="document-grid" id="downloadDocumentGrid">
+                <!-- Select document to download -->
+            </div>
+            <div class="document-actions">
+                <button id="downloadSelectedDocumentsBtn">Download Selected</button>
+            </div>
+        </div>
+
+        <!-- Check Approval Status Modal (Hidden by default) -->
+        <div id="checkApprovalStatusModal" class="judicial-modal">
+            <button class="close-button" id="closeCheckApprovalStatusBtn">X</button>
+            <h2>Document Approval Status</h2>
+            <ul class="status-list" id="approvalStatusList">
+                <!-- Status items will be dynamically loaded here -->
+            </ul>
+        </div>
+
+        <!-- Contact Support Modal (Hidden by default) -->
+        <div id="contactSupportModal" class="judicial-modal modal-form">
+            <button class="close-button" id="closeContactSupportBtn">X</button>
+            <h2>Contact Technical Support</h2>
+            <form>
+                <label for="supportProblemDescription">Describe your issue:</label>
+                <textarea id="supportProblemDescription" placeholder="Please describe the technical issue or request assistance..."></textarea>
+
+                <button type="submit" class="submit-button">Send Support Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logged off Message (hidden by default) -->
+    <div id="loggedOffMessage" class="logged-off-message">
+        <p>Session Ended</p>
+        <p>Goodbye, Officer!</p>
+    </div>
+
+    <script>
+        // Get all modal elements
+        const profileDetails = document.getElementById('profileDetails');
+        const editProfileForm = document.getElementById('editProfileForm');
+        const uploadEvidenceModal = document.getElementById('uploadEvidenceModal');
+        const editCaseFileModal = document.getElementById('editCaseFileModal');
+        const deleteRecordModal = document.getElementById('deleteRecordModal');
+        const reuploadDocumentModal = document.getElementById('reuploadDocumentModal');
+        const downloadDocumentModal = document.getElementById('downloadDocumentModal');
+        const checkApprovalStatusModal = document.getElementById('checkApprovalStatusModal');
+        const contactSupportModal = document.getElementById('contactSupportModal');
+        const loggedOffMessage = document.getElementById('loggedOffMessage');
+        const mainContent = document.getElementById('mainContent');
+        const caseFilesPanel = document.getElementById('caseFilesPanel');
+        const caseFilesPanelHeader = document.querySelector('#caseFilesPanel .case-files-panel-header');
+        const caseFilesGridContainer = document.querySelector('#caseFilesPanel .document-grid-container');
+
+        // Explicitly hide all modals and logged off message on script load
+        const allModals = [
+            profileDetails, editProfileForm, uploadEvidenceModal,
+            editCaseFileModal, deleteRecordModal, reuploadDocumentModal,
+            downloadDocumentModal, checkApprovalStatusModal, contactSupportModal,
+            loggedOffMessage
+        ];
+        allModals.forEach(modal => modal.style.display = 'none');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Main Buttons
+            const viewCaseFilesBtn = document.getElementById('viewCaseFilesBtn');
+            const uploadEvidenceBtn = document.getElementById('uploadEvidenceBtn');
+            const editCaseFileBtn = document.getElementById('editCaseFileBtn');
+            const deleteRecordBtn = document.getElementById('deleteRecordBtn');
+            const reuploadDocumentBtn = document.getElementById('reuploadDocumentBtn');
+            const downloadDocumentBtn = document.getElementById('downloadDocumentBtn');
+            const showProfileBtn = document.getElementById('showProfileBtn');
+            const editProfileMainBtn = document.getElementById('editProfileBtn');
+            const checkApprovalStatusBtn = document.getElementById('checkApprovalStatusBtn');
+            const contactSupportBtn = document.getElementById('contactSupportBtn');
+            const logOffBtn = document.getElementById('logOffBtn');
+
+            // Close Buttons for Modals
+            const closeProfileBtn = document.getElementById('closeProfileBtn');
+            const closeEditProfileBtn = document.getElementById('closeEditProfileBtn');
+            const closeUploadEvidenceBtn = document.getElementById('closeUploadEvidenceBtn');
+            const closeEditCaseFileBtn = document.getElementById('closeEditCaseFileBtn');
+            const closeDeleteRecordBtn = document.getElementById('closeDeleteRecordBtn');
+            const closeReuploadDocumentBtn = document.getElementById('closeReuploadDocumentBtn');
+            const closeDownloadDocumentBtn = document.getElementById('closeDownloadDocumentBtn');
+            const closeCheckApprovalStatusBtn = document.getElementById('closeCheckApprovalStatusBtn');
+            const closeContactSupportBtn = document.getElementById('closeContactSupportBtn');
+
+            // Grid/List Elements
+            const caseFilesGrid = document.getElementById('caseFilesGrid');
+            const editCaseFileGrid = document.getElementById('editCaseFileGrid');
+            const deleteRecordGrid = document.getElementById('deleteRecordGrid');
+            const downloadDocumentGrid = document.getElementById('downloadDocumentGrid');
+            const approvalStatusList = document.getElementById('approvalStatusList');
+
+            // Form Elements and specific buttons
+            const uploadEvidenceForm = uploadEvidenceModal.querySelector('form');
+            const editCaseFileFormContainer = document.getElementById('editCaseFileFormContainer');
+            const editDocumentDescription = document.getElementById('editDocumentDescription');
+            const editDocumentFile = document.getElementById('editDocumentFile');
+            const saveDocumentChangesBtn = document.getElementById('saveDocumentChangesBtn');
+            const deleteSelectedRecordsBtn = document.getElementById('deleteSelectedRecordsBtn');
+            const reuploadDocumentForm = reuploadDocumentModal.querySelector('form');
+            const downloadSelectedDocumentsBtn = document.getElementById('downloadSelectedDocumentsBtn');
+            const contactSupportForm = contactSupportModal.querySelector('form');
+
+            // Sample Case Documents Data (initially loaded, can be modified by user actions)
+            let judicialData = [
+                { id: 'case-001', name: 'Verdict Record', src: 'https://placehold.co/200x150/5a4863/E0E0E0?text=Verdict+Record', description: 'Final verdict for civil case #2023-CV-001.', status: 'approved' },
+                { id: 'case-002', name: 'Evidence Log', src: 'https://placehold.co/200x150/463d4d/E0E0E0?text=Evidence+Log', description: 'Log of digital evidence for criminal case #2024-CR-005.', status: 'pending' },
+                { id: 'case-003', name: 'Hearing Transcript', src: 'https://placehold.co/200x150/362e3d/E0E0E0?text=Hearing+Transcript', description: 'Transcript of the preliminary hearing for defense motion.', status: 'approved' },
+                { id: 'case-004', name: 'Judge Order', src: 'https://placehold.co/200x150/2b242e/E0E0E0?text=Judge+Order', description: 'Signed judicial order for asset forfeiture.', status: 'approved' },
+                { id: 'case-005', name: 'Expert Testimony', src: 'https://placehold.co/200x150/6e5a7c/E0E0E0?text=Expert+Testimony', description: 'Expert witness testimony summary document.', status: 'pending' },
+                { id: 'case-006', name: 'Appeal Filing', src: 'https://placehold.co/200x150/7c6e88/E0E0E0?text=Appeal+Filing', description: 'Documentation for appeal filing - Appellate Court.', status: 'rejected' }
+            ];
+
+            // Function to hide all modals
+            const hideAllModalsFunc = () => {
+                allModals.forEach(modal => modal.style.display = 'none');
+                // Reset edit document form view
+                editCaseFileGrid.style.display = 'grid';
+                editCaseFileFormContainer.style.display = 'none';
+                editDocumentDescription.value = '';
+                editDocumentFile.value = '';
+            };
+
+            // Helper to render document grid items for various modals/panels
+            const renderDocumentGrid = (targetGrid, data, clickHandler, enableSelection = true) => {
+                targetGrid.innerHTML = '';
+                if (data.length === 0) {
+                    targetGrid.innerHTML = '<p class="text-center text-gray-400 col-span-full">No documents/files found.</p>';
+                    return;
+                }
+                data.forEach(item => {
+                    const documentItem = document.createElement('div');
+                    documentItem.className = 'document-item group relative';
+                    documentItem.dataset.id = item.id;
+                    documentItem.title = item.name; // Add title for hover tooltip
+
+                    const img = document.createElement('img');
+                    img.src = item.src;
+                    img.alt = item.description || `Document ID: ${item.id}`;
+                    img.onerror = function() {
+                        this.src = 'https://placehold.co/200x150/000000/FFFFFF?text=Error'; // Fallback image
+                    };
+
+                    const descriptionOverlay = document.createElement('div');
+                    descriptionOverlay.className = 'document-item-overlay';
+                    descriptionOverlay.textContent = item.description ? item.description.substring(0, 50) + (item.description.length > 50 ? '...' : '') : '';
+
+                    documentItem.appendChild(img);
+                    documentItem.appendChild(descriptionOverlay);
+
+                    if (enableSelection) {
+                        documentItem.addEventListener('click', () => clickHandler(documentItem, item.id));
+                    }
+                    targetGrid.appendChild(documentItem);
+                });
+            };
+
+            // Helper to render status list items
+            const renderStatusList = (targetListElement, data) => {
+                targetListElement.innerHTML = '';
+                if (data.length === 0) {
+                    targetListElement.innerHTML = '<p class="text-center text-gray-400 p-4">No documents to check status for.</p>';
+                    return;
+                }
+                data.forEach(item => {
+                    const listItem = document.createElement('li');
+                    let statusEmoji, statusClass;
+                    switch (item.status) {
+                        case 'approved':
+                            statusEmoji = '✅';
+                            statusClass = 'approved';
+                            break;
+                        case 'pending':
+                            statusEmoji = '⏳';
+                            statusClass = 'pending';
+                            break;
+                        case 'rejected':
+                            statusEmoji = '❌';
+                            statusClass = 'rejected';
+                            break;
+                        default:
+                            statusEmoji = '❓';
+                            statusClass = '';
+                    }
+
+                    listItem.innerHTML = `
+                        <span>${item.name} (ID: ${item.id})</span>
+                        <span class="status-indicator ${statusClass}">${statusEmoji} ${item.status.toUpperCase()}</span>
+                    `;
+                    targetListElement.appendChild(listItem);
+                });
+            };
+
+
+            // --- Event Listeners for Main Buttons (in Sidebar) ---
+
+            // Show Profile
+            showProfileBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                profileDetails.style.display = 'block';
+            });
+            closeProfileBtn.addEventListener('click', () => {
+                profileDetails.style.display = 'none';
+            });
+
+            // Edit Profile Form
+            editProfileMainBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                // Pre-fill form with current profile data (simulated from profileDetails)
+                document.getElementById('editName').value = profileDetails.querySelector('p:nth-of-type(1) span').textContent;
+                document.getElementById('editJudicialID').value = profileDetails.querySelector('p:nth-of-type(2) span').textContent;
+                document.getElementById('editCourtType').value = profileDetails.querySelector('p:nth-of-type(3) span').textContent;
+                document.getElementById('editYearsService').value = profileDetails.querySelector('p:nth-of-type(4) span').textContent;
+                document.getElementById('editContact').value = profileDetails.querySelector('p:nth-of-type(5) span').textContent;
+                editProfileForm.style.display = 'block';
+            });
+            closeEditProfileBtn.addEventListener('click', () => {
+                editProfileForm.style.display = 'none';
+            });
+            editProfileForm.querySelector('form').addEventListener('submit', (event) => {
+                event.preventDefault();
+                // Update profile details on the page (simulated)
+                profileDetails.querySelector('p:nth-of-type(1) span').textContent = document.getElementById('editName').value;
+                profileDetails.querySelector('p:nth-of-type(2) span').textContent = document.getElementById('editJudicialID').value;
+                profileDetails.querySelector('p:nth-of-type(3) span').textContent = document.getElementById('editCourtType').value;
+                profileDetails.querySelector('p:nth-of-type(4) span').textContent = document.getElementById('editYearsService').value;
+                profileDetails.querySelector('p:nth-of-type(5) span').textContent = document.getElementById('editContact').value;
+                console.log('Judicial Profile updated!');
+                editProfileForm.style.display = 'none';
+            });
+
+            // View Case Files (Now interacts with the panel, not a modal)
+            const toggleCaseFilesPanel = () => {
+                // Ensure all other modals are hidden when interacting with the panel
+                hideAllModalsFunc();
+
+                if (caseFilesPanel.classList.contains('expanded')) {
+                    // If already expanded, collapse it
+                    caseFilesPanel.classList.remove('expanded');
+                    caseFilesPanel.style.maxHeight = '100px'; // Set back to collapsed height
+                } else {
+                    // If collapsed, expand it and render content
+                    renderDocumentGrid(caseFilesGrid, judicialData, (item) => {
+                        item.classList.toggle('selected');
+                        console.log(`Document ${item.dataset.id} selection toggled for view.`);
+                    });
+                    caseFilesPanel.classList.add('expanded');
+                    // No need to set maxHeight explicitly here, CSS transition handles it.
+                }
+            };
+
+            // Event listener for the sidebar button to toggle the panel
+            viewCaseFilesBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleCaseFilesPanel();
+            });
+
+            // Event listener for clicking the panel header to toggle the panel
+            caseFilesPanelHeader.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleCaseFilesPanel();
+            });
+
+            // Upload New Evidence
+            uploadEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                uploadEvidenceModal.style.display = 'block';
+                document.getElementById('uploadFile').value = '';
+                document.getElementById('uploadDescription').value = '';
+            });
+            closeUploadEvidenceBtn.addEventListener('click', () => {
+                uploadEvidenceModal.style.display = 'none';
+            });
+            uploadEvidenceForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const fileInput = document.getElementById('uploadFile');
+                const description = document.getElementById('uploadDescription').value;
+
+                if (fileInput.files.length > 0) {
+                    Array.from(fileInput.files).forEach(file => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const newId = 'doc-' + (Date.now() + Math.random()).toFixed(0);
+                            judicialData.push({ id: newId, name: file.name, src: e.target.result, description: description || `Uploaded file: ${file.name}`, status: 'pending' });
+                            console.log(`Uploaded new document: ${file.name} with description: ${description}`);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                } else {
+                    const newId = 'doc-' + (Date.now() + Math.random()).toFixed(0);
+                    judicialData.push({ id: newId, name: 'Placeholder Document', src: 'https://placehold.co/200x150/000000/FFFFFF?text=No+File', description: description || 'No file provided', status: 'pending' });
+                    console.log('No files selected, added placeholder with description:', description);
+                }
+                fileInput.value = '';
+                document.getElementById('uploadDescription').value = '';
+                uploadEvidenceModal.style.display = 'none';
+                console.log('Document upload submitted.');
+            });
+
+            // Edit Case File
+            let currentlyEditingDocumentId = null;
+
+            editCaseFileBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                editCaseFileGrid.style.display = 'grid';
+                editCaseFileFormContainer.style.display = 'none';
+                currentlyEditingDocumentId = null;
+
+                renderDocumentGrid(editCaseFileGrid, judicialData, (item, id) => {
+                    editCaseFileGrid.querySelectorAll('.document-item.selected').forEach(selectedItem => {
+                        selectedItem.classList.remove('selected');
+                    });
+                    item.classList.add('selected');
+
+                    const selectedDocument = judicialData.find(e => e.id === id);
+                    if (selectedDocument) {
+                        editDocumentDescription.value = selectedDocument.description || '';
+                        console.log(`Selected document ${id} for editing. Current description: "${selectedDocument.description}"`);
+                        currentlyEditingDocumentId = id;
+                        editCaseFileGrid.style.display = 'none';
+                        editCaseFileModal.querySelector('h2').textContent = `Editing Document: ${selectedDocument.name || selectedDocument.id}`;
+                        editCaseFileFormContainer.style.display = 'flex';
+                    }
+                }, true);
+                editCaseFileModal.style.display = 'block';
+            });
+
+            closeEditCaseFileBtn.addEventListener('click', () => {
+                editCaseFileModal.style.display = 'none';
+            });
+
+            saveDocumentChangesBtn.addEventListener('click', () => {
+                if (currentlyEditingDocumentId) {
+                    const docIndex = judicialData.findIndex(e => e.id === currentlyEditingDocumentId);
+                    if (docIndex !== -1) {
+                        judicialData[docIndex].description = editDocumentDescription.value;
+
+                        const newFile = editDocumentFile.files[0];
+                        if (newFile) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                judicialData[docIndex].src = e.target.result;
+                                judicialData[docIndex].name = newFile.name; // Update name if file is replaced
+                                console.log(`Document ${currentlyEditingDocumentId} updated with new file and description.`);
+                                hideAllModalsFunc();
+                            };
+                            reader.readAsDataURL(newFile);
+                        } else {
+                            console.log(`Document ${currentlyEditingDocumentId} description updated.`);
+                            hideAllModalsFunc();
+                        }
+                    }
+                } else {
+                    console.log('No document selected for editing.');
+                }
+            });
+
+            // Delete Record
+            deleteRecordBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                renderDocumentGrid(deleteRecordGrid, judicialData, (item) => {
+                    item.classList.toggle('selected');
+                    console.log(`Document ${item.dataset.id} selection toggled for deletion.`);
+                }, true);
+                deleteRecordModal.style.display = 'block';
+            });
+            closeDeleteRecordBtn.addEventListener('click', () => {
+                deleteRecordModal.style.display = 'none';
+            });
+            deleteSelectedRecordsBtn.addEventListener('click', () => {
+                const selectedItems = Array.from(deleteRecordGrid.querySelectorAll('.document-item.selected'));
+                if (selectedItems.length === 0) {
+                    console.log('No records selected for deletion.');
+                    return;
+                }
+
+                const selectedIds = selectedItems.map(item => item.dataset.id);
+                judicialData = judicialData.filter(item => !selectedIds.includes(item.id));
+                console.log(`Deleted records with IDs: ${selectedIds.join(', ')}`);
+
+                renderDocumentGrid(deleteRecordGrid, judicialData, (item) => {
+                    item.classList.toggle('selected');
+                });
+                // Also re-render the caseFilesGrid if the panel is expanded
+                if (caseFilesPanel.classList.contains('expanded')) {
+                    renderDocumentGrid(caseFilesGrid, judicialData, (item) => {
+                        item.classList.toggle('selected');
+                    });
+                }
+            });
+
+            // Re-upload Document
+            reuploadDocumentBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                reuploadDocumentModal.style.display = 'block';
+                document.getElementById('reuploadExistingId').value = '';
+                document.getElementById('reuploadFile').value = '';
+                document.getElementById('reuploadDescription').value = '';
+            });
+            closeReuploadDocumentBtn.addEventListener('click', () => {
+                reuploadDocumentModal.style.display = 'none';
+            });
+            reuploadDocumentForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const existingId = document.getElementById('reuploadExistingId').value;
+                const newFile = document.getElementById('reuploadFile').files[0];
+                const newDescription = document.getElementById('reuploadDescription').value;
+
+                if (!newFile) {
+                    console.log('Please select a new file to re-upload.');
+                    return;
+                }
+
+                const docIndex = judicialData.findIndex(e => e.id === existingId);
+                if (docIndex === -1) {
+                    console.log(`Document with ID '${existingId}' not found for re-upload.`);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    judicialData[docIndex].src = e.target.result;
+                    judicialData[docIndex].name = newFile.name; // Update name with new file's name
+                    if (newDescription) {
+                        judicialData[docIndex].description = newDescription;
+                    }
+                    judicialData[docIndex].status = 'pending'; // Status might change to pending after re-upload
+                    console.log(`Document '${existingId}' re-uploaded with new file and description.`);
+                    hideAllModalsFunc();
+                };
+                reader.readAsDataURL(newFile);
+            });
+
+            // Download Document
+            downloadDocumentBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                renderDocumentGrid(downloadDocumentGrid, judicialData, (item) => {
+                    item.classList.toggle('selected');
+                    console.log(`Document ${item.dataset.id} selection toggled for download.`);
+                }, true);
+                downloadDocumentModal.style.display = 'block';
+            });
+            closeDownloadDocumentBtn.addEventListener('click', () => {
+                downloadDocumentModal.style.display = 'none';
+            });
+            downloadSelectedDocumentsBtn.addEventListener('click', () => {
+                const selectedItems = Array.from(downloadDocumentGrid.querySelectorAll('.document-item.selected'));
+                if (selectedItems.length === 0) {
+                    console.log('No documents selected for download.');
+                    return;
+                }
+
+                const selectedIds = selectedItems.map(item => item.dataset.id);
+                console.log(`Simulating download for documents with IDs: ${selectedIds.join(', ')}`);
+                selectedItems.forEach(item => item.classList.remove('selected'));
+                console.log('Download simulation complete. Items deselected.');
+            });
+
+            // Check Approval Status
+            checkApprovalStatusBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                renderStatusList(approvalStatusList, judicialData);
+                checkApprovalStatusModal.style.display = 'block';
+            });
+            closeCheckApprovalStatusBtn.addEventListener('click', () => {
+                checkApprovalStatusModal.style.display = 'none';
+            });
+
+            // Contact Support
+            contactSupportBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc();
+                contactSupportModal.style.display = 'block';
+                document.getElementById('supportProblemDescription').value = '';
+            });
+            closeContactSupportBtn.addEventListener('click', () => {
+                contactSupportModal.style.display = 'none';
+            });
+            contactSupportForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const problemDescription = document.getElementById('supportProblemDescription').value;
+
+                if (!problemDescription.trim()) {
+                    console.log('Please enter a description for your problem.');
+                    return;
+                }
+
+                console.log('Support Request Submitted:');
+                console.log('Problem Description:', problemDescription);
+                document.getElementById('supportProblemDescription').value = '';
+                contactSupportModal.style.display = 'none';
+                console.log('Support request sent!');
+            });
+
+            // --- Log Off Logic ---
+            logOffBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModalsFunc(); // Close all modals
+                mainContent.style.display = 'none'; // Hide the main portal content container
+
+                loggedOffMessage.style.display = 'block'; // Make the message element visible
+                setTimeout(() => {
+                    loggedOffMessage.classList.add('show'); // Add class to trigger fade-in
+                }, 10); // A small delay to ensure display:block applies before transition
+
+                // Hide the message after a delay and clear the screen
+                setTimeout(() => {
+                    loggedOffMessage.classList.remove('show'); // Trigger fade-out
+                    loggedOffMessage.style.display = 'none'; // Finally hide it after transition
+                    // Re-show main content if user logs back in (not implemented here)
+                }, 3000); // Message displayed for 3 seconds, then fades out
+            });
+
+            // Global Click Listener to Close Modals (when clicking outside)
+            document.addEventListener('click', (event) => {
+                const modals = [
+                    { element: profileDetails, trigger: showProfileBtn },
+                    { element: editProfileForm, trigger: editProfileMainBtn },
+                    { element: uploadEvidenceModal, trigger: uploadEvidenceBtn },
+                    { element: editCaseFileModal, trigger: editCaseFileBtn },
+                    { element: deleteRecordModal, trigger: deleteRecordBtn },
+                    { element: reuploadDocumentModal, trigger: reuploadDocumentBtn },
+                    { element: downloadDocumentModal, trigger: downloadDocumentBtn },
+                    { element: checkApprovalStatusModal, trigger: checkApprovalStatusBtn },
+                    { element: contactSupportModal, trigger: contactSupportBtn }
+                ];
+
+                modals.forEach(modal => {
+                    if (window.getComputedStyle(modal.element).display !== 'none' &&
+                        !modal.element.contains(event.target) &&
+                        event.target !== modal.trigger &&
+                        !modal.trigger.contains(event.target))
+                    {
+                        modal.element.style.display = 'none';
+                    }
+                });
+
+                // Also, if clicking outside the caseFilesPanel, collapse it
+                if (caseFilesPanel.classList.contains('expanded') && !caseFilesPanel.contains(event.target) && event.target !== viewCaseFilesBtn) {
+                    caseFilesPanel.classList.remove('expanded');
+                    caseFilesPanel.style.maxHeight = '100px';
+                }
+            });
+
+            // Prevent clicks inside modals from propagating and closing them
+            allModals.forEach(modal => {
+                if (modal !== loggedOffMessage) {
+                    modal.addEventListener('click', (event) => event.stopPropagation());
+                }
+            });
+
+            // Prevent clicks inside the caseFilesPanel from propagating and collapsing it if it's the target
+            caseFilesPanel.addEventListener('click', (event) => event.stopPropagation());
+        });
+    </script>
+</body>
+</html>

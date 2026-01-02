@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000; /* Black background */
+            color: #fff; /* White text */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Updated background image with the new URL provided by the user */
+            background-image: url('https://images.unsplash.com/photo-1557081999-0ea3e23579d2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8cG9saWNlfGVufDB8fDB8fHww');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed; /* Ensures background stays fixed during scroll if content expands */
+        }
+        .container {
+            background-color: rgba(0, 0, 0, 0.6); /* Adjusted opacity for less blur, making background more visible */
+            padding: 2.5rem; /* Slightly more padding */
+            border-radius: 1.25rem; /* More rounded corners */
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.2), 0 0 80px rgba(255, 255, 255, 0.1); /* More pronounced shadow */
+            max-width: 95%; /* Wider on smaller screens */
+            width: 850px; /* Slightly wider overall */
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1); /* Subtle white border */
+            position: relative; /* Needed for absolute positioning of modals */
+        }
+        h1 {
+            text-shadow: 2px 2px 8px rgba(255, 255, 255, 0.2); /* Subtle text shadow for depth */
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.25rem; /* Slightly larger gap between buttons */
+            margin-bottom: 2rem; /* More space below groups */
+        }
+        .button-group button {
+            background-color: #fff; /* White background for buttons */
+            color: #000; /* Black text for buttons */
+            padding: 0.85rem 1.75rem; /* Slightly larger padding */
+            border-radius: 0.75rem; /* More rounded buttons */
+            font-weight: 700; /* Bolder text */
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #fff; /* White border */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* Button shadow */
+        }
+        .button-group button:hover {
+            background-color: #f0f0f0; /* Lighter white on hover */
+            color: #1a1a1a; /* Darker black text */
+            transform: translateY(-3px) scale(1.02); /* More pronounced lift and slight scale */
+            box-shadow: 0 6px 15px rgba(255, 255, 255, 0.2), 0 0 20px rgba(255, 255, 255, 0.1); /* Glow effect on hover */
+        }
+        .section-title {
+            font-size: 1.6rem; /* Slightly larger title */
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            color: #fff;
+            letter-spacing: 0.05em; /* Slight letter spacing */
+            text-transform: uppercase; /* Uppercase for titles */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle separator */
+            padding-bottom: 0.5rem;
+        }
+
+        /* Modal common styles */
+        .profile-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.95); /* Darker overlay for modal */
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            z-index: 100;
+            width: 80%;
+            max-width: 500px;
+            text-align: left;
+            /* IMPORTANT: Default to hidden */
+            display: none; 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-sizing: border-box; /* Include padding and border in width */
+        }
+        .profile-modal h2 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: #fff;
+            text-align: center;
+        }
+        .profile-modal .close-button {
+            background-color: #fff;
+            color: #000;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .profile-modal .close-button:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        /* Profile details specific styles */
+        .profile-details-container p {
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .profile-details-container p strong {
+            color: #fff;
+            width: 40%;
+        }
+        .profile-details-container p span {
+            color: #ccc;
+            width: 60%;
+            text-align: right;
+        }
+
+        /* Form specific styles (Edit Profile, Upload Evidence, Reupload Evidence, Contact Support) */
+        .modal-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #fff;
+        }
+        .modal-form input[type="text"],
+        .modal-form input[type="file"],
+        .modal-form textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #555;
+            background-color: #333;
+            color: #fff;
+            font-size: 1rem;
+            box-sizing: border-box; /* Include padding in width */
+        }
+        .modal-form input[type="text"]:focus,
+        .modal-form input[type="file"]:focus,
+        .modal-form textarea:focus {
+            outline: none;
+            border-color: #888;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+        .modal-form textarea {
+            resize: vertical; /* Allow vertical resizing */
+            min-height: 80px;
+        }
+        .modal-form .submit-button {
+            background-color: #fff; /* White background for submit button */
+            color: #000; /* Black text for submit button */
+            padding: 0.85rem 1.75rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 100%; /* Full width submit button */
+            margin-top: 1rem;
+        }
+        .modal-form .submit-button:hover {
+            background-color: #f0f0f0;
+            color: #1a1a1a;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 15px rgba(255, 255, 255, 0.2), 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Evidence Gallery common styles */
+        .evidence-gallery-modal {
+            max-width: 900px; /* Wider for gallery */
+            height: 80vh; /* Set a height for scrollable content */
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+        }
+        .evidence-gallery-modal .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); /* Responsive grid */
+            gap: 1rem;
+            padding: 1rem 0;
+            overflow-y: auto; /* Scrollable content */
+            flex-grow: 1; /* Allows grid to take available height */
+            margin-bottom: 0; /* No margin below if no actions */
+        }
+        .evidence-gallery-modal .gallery-item {
+            cursor: pointer;
+            border: 2px solid transparent; /* Default transparent border */
+            border-radius: 0.5rem;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .evidence-gallery-modal .gallery-item img {
+            width: 100%;
+            height: 100px; /* Fixed height for gallery items */
+            object-fit: cover; /* Cover area without distorting */
+            display: block;
+            border-radius: 0.4rem;
+        }
+        .evidence-gallery-modal .gallery-item.selected {
+            border-color: #fff; /* White border for selected */
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5); /* Glow for selected */
+            transform: scale(1.05);
+        }
+        .evidence-gallery-modal .gallery-item:hover {
+            transform: scale(1.02);
+        }
+        .gallery-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .gallery-actions button {
+            background-color: #fff;
+            color: #000;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            border: 1px solid #fff;
+        }
+        .gallery-actions button:hover {
+            background-color: #eee;
+            transform: translateY(-1px);
+        }
+
+        /* Specific style for Reupload Evidence Modal */
+        .reupload-evidence-modal {
+            background-color: rgba(0, 0, 0, 0.9); /* Slightly different opacity */
+            /* You could add a subtle pattern or border here if desired */
+            background-image: url('data:image/svg+xml,%3Csvg width="6" height="6" viewBox="0 0 6 6" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="%23ffffff" fill-opacity="0.05" fill-rule="evenodd"%3E%3Cpath d="M5 0h1L0 6V5zM6 5v1H5z"/%3E%3C/g%3E%3C/svg%3E'); /* Subtle diagonal pattern */
+        }
+        .reupload-evidence-modal h2 {
+            color: #eee; /* Slightly different heading color */
+        }
+
+        /* Edit Evidence nested form state */
+        .edit-evidence-form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Check Status Modal specific styles */
+        .status-list {
+            list-style: none;
+            padding: 0;
+            max-height: 400px; /* Make it scrollable if many items */
+            overflow-y: auto;
+            margin-top: 1.5rem;
+        }
+        .status-list li {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        .status-list li span:first-child {
+            font-weight: 600;
+            color: #fff;
+        }
+        .status-list li .status-indicator {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .status-list li .status-indicator.valid {
+            color: #34D399; /* Tailwind green-400 */
+        }
+        .status-list li .status-indicator.invalid {
+            color: #EF4444; /* Tailwind red-500 */
+        }
+
+        /* Logged off message style */
+        .logged-off-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.95);
+            color: #fff;
+            padding: 2rem 3rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 1000; /* Ensure it's on top */
+            display: none; /* Hidden by default */
+            opacity: 0; /* Start with opacity 0 for fade effect */
+            transition: opacity 1s ease-out; /* Fade out transition */
+        }
+        .logged-off-message.show {
+            opacity: 1; /* Make visible */
+        }
+        .logged-off-message p {
+            margin: 0;
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+            .button-group button {
+                width: calc(50% - 0.625rem); /* Two buttons per row on smaller screens */
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            .profile-modal {
+                width: 90%;
+                padding: 1.5rem;
+            }
+            .profile-modal h2 {
+                font-size: 1.5rem;
+            }
+            .profile-modal p {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .profile-modal p strong, .profile-modal p span {
+                width: 100%;
+                text-align: left;
+            }
+            .modal-form input[type="text"],
+            .modal-form input[type="file"],
+            .modal-form textarea {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+            .evidence-gallery-modal .gallery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 0.75rem;
+            }
+            .evidence-gallery-modal .gallery-item img {
+                height: 80px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .button-group button {
+                width: 100%; /* Full width buttons on very small screens */
+            }
+            .evidence-gallery-modal .gallery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+                gap: 0.5rem;
+            }
+            .evidence-gallery-modal .gallery-item img {
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContent">
+        <h1 class="text-4xl font-extrabold mb-8">Police Department Portal</h1>
+
+        <!-- Evidence Management Section -->
+        <div class="section-title">Evidence Management</div>
+        <div class="button-group">
+            <button id="viewEvidenceBtn">View Evidence</button>
+            <button id="uploadEvidenceBtn">Upload Evidence</button>
+            <button id="editEvidenceBtn">Edit Evidence</button>
+            <button id="deleteEvidenceBtn">Delete Evidence</button>
+            <button id="reuploadEvidenceBtn">Reupload Evidence</button>
+            <button id="downloadEvidenceBtn">Download Evidence</button>
+        </div>
+
+        <!-- Profile Management Section -->
+        <div class="section-title">Profile & Status</div>
+        <div class="button-group">
+            <button id="showProfileBtn">Show Profile</button>
+            <button id="editProfileBtn">Edit Profile</button>
+            <button id="checkStatusBtn">Check Status</button>
+        </div>
+
+        <!-- Support & Logout Section -->
+        <div class="section-title">General Actions</div>
+        <div class="button-group">
+            <button id="contactSupportBtn">Contact Support</button>
+            <button id="logOffBtn">Log Off</button> <!-- Added ID to Log Off button -->
+        </div>
+
+        <!-- Profile Details Container (Hidden by default) -->
+        <div id="profileDetails" class="profile-modal profile-details-container">
+            <button class="close-button" id="closeProfileBtn">X</button>
+            <h2>Officer Profile</h2>
+            <p><strong>Name:</strong> <span>Nickolas Jackson</span></p>
+            <p><strong>Police Number:</strong> <span>182557789</span></p>
+            <p><strong>Phone Number:</strong> <span>(+1) 491 7766 8661</span></p>
+            <p><strong>Role:</strong> <span>Consultant</span></p>
+        </div>
+
+        <!-- Edit Profile Container (Hidden by default) -->
+        <div id="editProfileForm" class="profile-modal modal-form">
+            <button class="close-button" id="closeEditProfileBtn">X</button>
+            <h2>Edit Officer Profile</h2>
+            <form>
+                <label for="editName">Name:</label>
+                <input type="text" id="editName" value="Nickolas Jackson">
+
+                <label for="editPoliceNumber">Police Number:</label>
+                <input type="text" id="editPoliceNumber" value="182557789">
+
+                <label for="editPhoneNumber">Phone Number:</label>
+                <input type="text" id="editPhoneNumber" value="(+1) 491 7766 8661">
+
+                <label for="editRole">Role:</label>
+                <input type="text" id="editRole" value="Consultant">
+
+                <button type="submit" class="submit-button">Submit Changes</button>
+            </form>
+        </div>
+
+        <!-- View Evidence Gallery Container (Hidden by default) -->
+        <div id="evidenceGallery" class="profile-modal evidence-gallery-modal">
+            <button class="close-button" id="closeEvidenceGalleryBtn">X</button>
+            <h2>Evidence Gallery</h2>
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Images will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <!-- Upload Evidence Container (Hidden by default) -->
+        <div id="uploadEvidenceModal" class="profile-modal modal-form">
+            <button class="close-button" id="closeUploadEvidenceBtn">X</button>
+            <h2>Upload New Evidence</h2>
+            <form>
+                <label for="evidenceFile">Select File:</label>
+                <input type="file" id="evidenceFile" accept="image/*,video/*,application/pdf" multiple>
+
+                <label for="evidenceDescription">Description:</label>
+                <textarea id="evidenceDescription" placeholder="Enter a description for the evidence..."></textarea>
+
+                <button type="submit" class="submit-button">Upload Evidence</button>
+            </form>
+        </div>
+
+        <!-- Delete Evidence Modal (Hidden by default) -->
+        <div id="deleteEvidenceModal" class="profile-modal evidence-gallery-modal">
+            <button class="close-button" id="closeDeleteEvidenceBtn">X</button>
+            <h2>Delete Evidence</h2>
+            <div class="gallery-grid" id="deleteGalleryGrid">
+                <!-- Images will be dynamically loaded here -->
+            </div>
+            <div class="gallery-actions">
+                <button id="deleteSelectedEvidenceBtn">Delete Selected Evidence</button>
+            </div>
+        </div>
+
+        <!-- Edit/Update Evidence Modal (Hidden by default) -->
+        <div id="editEvidenceModal" class="profile-modal evidence-gallery-modal">
+            <button class="close-button" id="closeEditEvidenceGalleryBtn">X</button>
+            <h2>Edit Evidence</h2>
+            <div id="editEvidenceGalleryView" class="gallery-grid">
+                <!-- Images for selection will be loaded here -->
+            </div>
+            <div id="editEvidenceFormContainer" style="display: none;" class="edit-evidence-form-container">
+                <h3>Edit Selected Evidence</h3>
+                <label for="editEvidenceDescription">Description:</label>
+                <textarea id="editEvidenceDescription" placeholder="Edit description..."></textarea>
+                <label for="editEvidenceFile">Replace File (Optional):</label>
+                <input type="file" id="editEvidenceFile" accept="image/*,video/*,application/pdf">
+                <button class="submit-button" id="saveEvidenceChangesBtn">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- Reupload Evidence Modal (Hidden by default) -->
+        <div id="reuploadEvidenceModal" class="profile-modal modal-form reupload-evidence-modal">
+            <button class="close-button" id="closeReuploadEvidenceBtn">X</button>
+            <h2>Reupload Evidence</h2>
+            <p>Select an existing evidence item to replace its file and description.</p>
+            <form>
+                <label for="reuploadExistingId">Existing Evidence ID (for demo):</label>
+                <input type="text" id="reuploadExistingId" placeholder="e.g., img1">
+
+                <label for="reuploadFile">Select New File:</label>
+                <input type="file" id="reuploadFile" accept="image/*,video/*,application/pdf" required>
+
+                <label for="reuploadDescription">New Description (Optional):</label>
+                <textarea id="reuploadDescription" placeholder="Enter new description..."></textarea>
+
+                <button type="submit" class="submit-button">Reupload File</button>
+            </form>
+        </div>
+
+        <!-- Download Evidence Modal (Hidden by default) -->
+        <div id="downloadEvidenceModal" class="profile-modal evidence-gallery-modal">
+            <button class="close-button" id="closeDownloadEvidenceBtn">X</button>
+            <h2>Download Evidence</h2>
+            <div class="gallery-grid" id="downloadGalleryGrid">
+                <!-- Images will be dynamically loaded here -->
+            </div>
+            <div class="gallery-actions">
+                <button id="downloadSelectedEvidenceBtn">Download Selected Evidence</button>
+            </div>
+        </div>
+
+        <!-- Contact Support Modal (Hidden by default) -->
+        <div id="contactSupportModal" class="profile-modal modal-form">
+            <button class="close-button" id="closeContactSupportBtn">X</button>
+            <h2>Contact Support</h2>
+            <form>
+                <label for="problemDescription">Problem Description:</label>
+                <textarea id="problemDescription" placeholder="Please describe your issue in detail..."></textarea>
+
+                <button type="submit" class="submit-button">Send Request</button>
+            </form>
+        </div>
+
+        <!-- Check Status Modal (Hidden by default) -->
+        <div id="checkStatusModal" class="profile-modal">
+            <button class="close-button" id="closeCheckStatusBtn">X</button>
+            <h2>Evidence Status Check</h2>
+            <ul class="status-list" id="evidenceStatusList">
+                <!-- Status items will be dynamically loaded here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Logged off Message (hidden by default) -->
+    <div id="loggedOffMessage" class="logged-off-message">
+        <p>Logged off successfully!</p>
+    </div>
+
+    <script>
+        // Get all modal elements right away
+        const profileDetails = document.getElementById('profileDetails');
+        const editProfileForm = document.getElementById('editProfileForm');
+        const evidenceGallery = document.getElementById('evidenceGallery');
+        const uploadEvidenceModal = document.getElementById('uploadEvidenceModal');
+        const deleteEvidenceModal = document.getElementById('deleteEvidenceModal');
+        const editEvidenceModal = document.getElementById('editEvidenceModal');
+        const reuploadEvidenceModal = document.getElementById('reuploadEvidenceModal');
+        const downloadEvidenceModal = document.getElementById('downloadEvidenceModal');
+        const contactSupportModal = document.getElementById('contactSupportModal');
+        const checkStatusModal = document.getElementById('checkStatusModal');
+        const loggedOffMessage = document.getElementById('loggedOffMessage');
+        const mainContent = document.getElementById('mainContent');
+
+        // Explicitly hide all modals and the logged off message at the very start of script execution
+        profileDetails.style.display = 'none';
+        editProfileForm.style.display = 'none';
+        evidenceGallery.style.display = 'none';
+        uploadEvidenceModal.style.display = 'none';
+        deleteEvidenceModal.style.display = 'none';
+        editEvidenceModal.style.display = 'none';
+        reuploadEvidenceModal.style.display = 'none';
+        downloadEvidenceModal.style.display = 'none';
+        contactSupportModal.style.display = 'none';
+        checkStatusModal.style.display = 'none';
+        loggedOffMessage.style.display = 'none'; // Ensure this is hidden initially
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Main Buttons
+            const viewEvidenceBtn = document.getElementById('viewEvidenceBtn');
+            const uploadEvidenceBtn = document.getElementById('uploadEvidenceBtn');
+            const editEvidenceBtn = document.getElementById('editEvidenceBtn');
+            const deleteEvidenceBtn = document.getElementById('deleteEvidenceBtn');
+            const reuploadEvidenceBtn = document.getElementById('reuploadEvidenceBtn');
+            const downloadEvidenceBtn = document.getElementById('downloadEvidenceBtn');
+            const showProfileBtn = document.getElementById('showProfileBtn');
+            const editProfileMainBtn = document.getElementById('editProfileBtn');
+            const contactSupportBtn = document.getElementById('contactSupportBtn');
+            const checkStatusBtn = document.getElementById('checkStatusBtn');
+            const logOffBtn = document.getElementById('logOffBtn');
+
+            // Close Buttons for Modals
+            const closeProfileBtn = document.getElementById('closeProfileBtn');
+            const closeEditProfileBtn = document.getElementById('closeEditProfileBtn');
+            const closeEvidenceGalleryBtn = document.getElementById('closeEvidenceGalleryBtn');
+            const closeUploadEvidenceBtn = document.getElementById('closeUploadEvidenceBtn');
+            const closeDeleteEvidenceBtn = document.getElementById('closeDeleteEvidenceBtn');
+            const closeEditEvidenceGalleryBtn = document.getElementById('closeEditEvidenceGalleryBtn');
+            const closeReuploadEvidenceBtn = document.getElementById('closeReuploadEvidenceBtn');
+            const closeDownloadEvidenceBtn = document.getElementById('closeDownloadEvidenceBtn');
+            const closeContactSupportBtn = document.getElementById('closeContactSupportBtn');
+            const closeCheckStatusBtn = document.getElementById('closeCheckStatusBtn');
+
+            // Gallery Grids and Status List
+            const galleryGrid = document.getElementById('galleryGrid');
+            const deleteGalleryGrid = document.getElementById('deleteGalleryGrid');
+            const editEvidenceGalleryView = document.getElementById('editEvidenceGalleryView');
+            const downloadGalleryGrid = document.getElementById('downloadGalleryGrid');
+            const evidenceStatusList = document.getElementById('evidenceStatusList');
+
+            // Form Elements
+            const uploadEvidenceForm = uploadEvidenceModal.querySelector('form');
+            const deleteSelectedEvidenceBtn = document.getElementById('deleteSelectedEvidenceBtn');
+            const editEvidenceFormContainer = document.getElementById('editEvidenceFormContainer');
+            const editEvidenceDescription = document.getElementById('editEvidenceDescription');
+            const editEvidenceFile = document.getElementById('editEvidenceFile');
+            const saveEvidenceChangesBtn = document.getElementById('saveEvidenceChangesBtn');
+            const reuploadEvidenceForm = reuploadEvidenceModal.querySelector('form');
+            const downloadSelectedEvidenceBtn = document.getElementById('downloadSelectedEvidenceBtn');
+            const contactSupportForm = contactSupportModal.querySelector('form');
+
+            // Central Evidence Data Store
+            let evidenceData = [
+                { id: 'img1', src: 'https://placehold.co/200x150/505050/FFFFFF?text=Scene+A', description: 'Initial crime scene overview.', status: Math.random() > 0.5 ? 'valid' : 'invalid' },
+                { id: 'img2', src: 'https://placehold.co/200x150/404040/FFFFFF?text=Fingerprint+1', description: 'Close-up of fingerprint on glass.', status: Math.random() > 0.5 ? 'valid' : 'invalid' },
+                { id: 'img3', src: 'https://placehold.co/200x150/303030/FFFFFF?text=Weapon+Found', description: 'Image of a potential weapon.', status: Math.random() > 0.5 ? 'valid' : 'invalid' },
+                { id: 'img4', src: 'https://placehold.co/200x150/202020/FFFFFF?text=Footprint+Left', description: 'Photograph of a left footprint impression.', status: Math.random() > 0.5 ? 'valid' : 'invalid' },
+                { id: 'img5', src: 'https://placehold.co/200x150/606060/FFFFFF?text=Bullet+Casing', description: 'Spent bullet casing near wall.', status: Math.random() > 0.5 ? 'valid' : 'invalid' },
+                { id: 'img6', src: 'https://placehold.co/200x150/707070/FFFFFF?text=Witness+Sketch', description: 'Sketch of a suspect based on witness testimony.', status: Math.random() > 0.5 ? 'valid' : 'invalid' }
+            ];
+
+            // Function to hide all modals
+            const hideAllModals = () => {
+                profileDetails.style.display = 'none';
+                editProfileForm.style.display = 'none';
+                evidenceGallery.style.display = 'none';
+                uploadEvidenceModal.style.display = 'none';
+                deleteEvidenceModal.style.display = 'none';
+                editEvidenceModal.style.display = 'none';
+                reuploadEvidenceModal.style.display = 'none';
+                downloadEvidenceModal.style.display = 'none';
+                contactSupportModal.style.display = 'none';
+                checkStatusModal.style.display = 'none';
+                // Reset edit evidence form view
+                editEvidenceGalleryView.style.display = 'grid';
+                editEvidenceFormContainer.style.display = 'none';
+                editEvidenceDescription.value = '';
+                editEvidenceFile.value = '';
+            };
+
+
+            // Helper to render gallery items for various modals
+            const renderEvidenceGallery = (targetGrid, data, clickHandler, enableSelection = true) => {
+                targetGrid.innerHTML = '';
+                if (data.length === 0) {
+                    targetGrid.innerHTML = '<p class="text-center text-gray-400 col-span-full">No evidence found.</p>';
+                    return;
+                }
+                data.forEach(item => {
+                    const galleryItem = document.createElement('div');
+                    galleryItem.className = 'gallery-item group';
+                    galleryItem.dataset.id = item.id;
+
+                    const img = document.createElement('img');
+                    img.src = item.src;
+                    img.alt = item.description || `Evidence ID: ${item.id}`;
+                    img.onerror = function() {
+                        this.src = 'https://placehold.co/200x150/000000/FFFFFF?text=Error';
+                    };
+
+                    const descriptionOverlay = document.createElement('div');
+                    descriptionOverlay.className = 'absolute bottom-0 left-0 w-full bg-black bg-opacity-75 text-xs text-white p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200';
+                    descriptionOverlay.textContent = item.description ? item.description.substring(0, 30) + (item.description.length > 30 ? '...' : '') : '';
+
+                    galleryItem.appendChild(img);
+                    galleryItem.appendChild(descriptionOverlay);
+
+                    if (enableSelection) {
+                        galleryItem.addEventListener('click', () => clickHandler(galleryItem, item.id));
+                    }
+                    targetGrid.appendChild(galleryItem);
+                });
+            };
+
+            // --- Event Listeners for Main Buttons ---
+
+            // Profile Details (Show Profile)
+            showProfileBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                profileDetails.style.display = 'block';
+            });
+            closeProfileBtn.addEventListener('click', () => {
+                profileDetails.style.display = 'none';
+            });
+
+            // Edit Profile Form
+            editProfileMainBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                editProfileForm.style.display = 'block';
+            });
+            closeEditProfileBtn.addEventListener('click', () => {
+                editProfileForm.style.display = 'none';
+            });
+            editProfileForm.querySelector('form').addEventListener('submit', (event) => {
+                event.preventDefault();
+                console.log('Officer Profile Form submitted!');
+                console.log('Name:', document.getElementById('editName').value);
+                console.log('Police Number:', document.getElementById('editPoliceNumber').value);
+                console.log('Phone Number:', document.getElementById('editPhoneNumber').value);
+                console.log('Role:', document.getElementById('editRole').value);
+                editProfileForm.style.display = 'none';
+            });
+
+            // View Evidence Gallery
+            viewEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderEvidenceGallery(galleryGrid, evidenceData, (item) => {
+                    item.classList.toggle('selected');
+                    console.log(`Image ${item.dataset.id} selection toggled for view.`);
+                });
+                evidenceGallery.style.display = 'flex';
+            });
+            closeEvidenceGalleryBtn.addEventListener('click', () => {
+                evidenceGallery.style.display = 'none';
+            });
+
+            // Upload Evidence
+            uploadEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                uploadEvidenceModal.style.display = 'block';
+            });
+            closeUploadEvidenceBtn.addEventListener('click', () => {
+                uploadEvidenceModal.style.display = 'none';
+            });
+            uploadEvidenceForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const fileInput = document.getElementById('evidenceFile');
+                const description = document.getElementById('evidenceDescription').value;
+
+                if (fileInput.files.length > 0) {
+                    Array.from(fileInput.files).forEach(file => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const newId = 'img' + (Date.now() + Math.random()).toFixed(0);
+                            evidenceData.push({ id: newId, src: e.target.result, description: description || `Uploaded file: ${file.name}`, status: Math.random() > 0.5 ? 'valid' : 'invalid' });
+                            console.log(`Uploaded new evidence: ${file.name} with description: ${description}`);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                } else {
+                    const newId = 'img' + (Date.now() + Math.random()).toFixed(0);
+                    evidenceData.push({ id: newId, src: 'https://placehold.co/200x150/000000/FFFFFF?text=No+File', description: description || 'No file provided', status: Math.random() > 0.5 ? 'valid' : 'invalid' });
+                    console.log('No files selected, added placeholder with description:', description);
+                }
+
+                fileInput.value = '';
+                document.getElementById('evidenceDescription').value = '';
+                uploadEvidenceModal.style.display = 'none';
+                console.log('Evidence upload form submitted.');
+            });
+
+
+            // Delete Evidence
+            deleteEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderEvidenceGallery(deleteGalleryGrid, evidenceData, (item) => {
+                    item.classList.toggle('selected');
+                    console.log(`Image ${item.dataset.id} selection toggled for deletion.`);
+                }, true);
+                deleteEvidenceModal.style.display = 'flex';
+            });
+            closeDeleteEvidenceBtn.addEventListener('click', () => {
+                deleteEvidenceModal.style.display = 'none';
+            });
+            deleteSelectedEvidenceBtn.addEventListener('click', () => {
+                const selectedItems = Array.from(deleteGalleryGrid.querySelectorAll('.gallery-item.selected'));
+                if (selectedItems.length === 0) {
+                    console.log('No evidence selected for deletion.');
+                    return;
+                }
+
+                const selectedIds = selectedItems.map(item => item.dataset.id);
+                evidenceData = evidenceData.filter(item => !selectedIds.includes(item.id));
+                console.log(`Deleted evidence with IDs: ${selectedIds.join(', ')}`);
+
+                renderEvidenceGallery(deleteGalleryGrid, evidenceData, (item) => {
+                    item.classList.toggle('selected');
+                });
+                if (evidenceGallery.style.display === 'flex') {
+                    renderEvidenceGallery(galleryGrid, evidenceData, (item) => {
+                        item.classList.toggle('selected');
+                    });
+                }
+            });
+
+            // Edit Evidence
+            let currentlyEditingEvidenceId = null;
+
+            editEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                editEvidenceGalleryView.style.display = 'grid';
+                editEvidenceFormContainer.style.display = 'none';
+                currentlyEditingEvidenceId = null;
+
+                renderEvidenceGallery(editEvidenceGalleryView, evidenceData, (item, id) => {
+                    editEvidenceGalleryView.querySelectorAll('.gallery-item.selected').forEach(selectedItem => {
+                        selectedItem.classList.remove('selected');
+                    });
+                    item.classList.add('selected');
+
+                    const selectedEvidence = evidenceData.find(e => e.id === id);
+                    if (selectedEvidence) {
+                        editEvidenceDescription.value = selectedEvidence.description || '';
+                        console.log(`Selected evidence ${id} for editing. Current description: "${selectedEvidence.description}"`);
+                        currentlyEditingEvidenceId = id;
+                        editEvidenceGalleryView.style.display = 'none';
+                        editEvidenceModal.querySelector('h2').textContent = `Editing Evidence: ${id}`;
+                        editEvidenceFormContainer.style.display = 'flex';
+                    }
+                }, true);
+                editEvidenceModal.style.display = 'flex';
+            });
+
+            closeEditEvidenceGalleryBtn.addEventListener('click', () => {
+                editEvidenceModal.style.display = 'none';
+            });
+
+            saveEvidenceChangesBtn.addEventListener('click', () => {
+                if (currentlyEditingEvidenceId) {
+                    const evidenceIndex = evidenceData.findIndex(e => e.id === currentlyEditingEvidenceId);
+                    if (evidenceIndex !== -1) {
+                        evidenceData[evidenceIndex].description = editEvidenceDescription.value;
+
+                        const newFile = editEvidenceFile.files[0];
+                        if (newFile) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                evidenceData[evidenceIndex].src = e.target.result;
+                                console.log(`Evidence ${currentlyEditingEvidenceId} updated with new file and description.`);
+                                hideAllModals();
+                            };
+                            reader.readAsDataURL(newFile);
+                        } else {
+                            console.log(`Evidence ${currentlyEditingEvidenceId} description updated.`);
+                            hideAllModals();
+                        }
+                    }
+                } else {
+                    console.log('No evidence selected for editing.');
+                }
+            });
+
+
+            // Reupload Evidence
+            reuploadEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                reuploadEvidenceModal.style.display = 'block';
+                document.getElementById('reuploadExistingId').value = '';
+                document.getElementById('reuploadFile').value = '';
+                document.getElementById('reuploadDescription').value = '';
+            });
+            closeReuploadEvidenceBtn.addEventListener('click', () => {
+                reuploadEvidenceModal.style.display = 'none';
+            });
+            reuploadEvidenceForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const existingId = document.getElementById('reuploadExistingId').value;
+                const newFile = document.getElementById('reuploadFile').files[0];
+                const newDescription = document.getElementById('reuploadDescription').value;
+
+                if (!newFile) {
+                    console.log('Please select a new file to reupload.');
+                    return;
+                }
+
+                const evidenceIndex = evidenceData.findIndex(e => e.id === existingId);
+                if (evidenceIndex === -1) {
+                    console.log(`Evidence with ID '${existingId}' not found for reupload.`);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    evidenceData[evidenceIndex].src = e.target.result;
+                    if (newDescription) {
+                        evidenceData[evidenceIndex].description = newDescription;
+                    }
+                    console.log(`Evidence '${existingId}' reuploaded with new file and description.`);
+                    hideAllModals();
+                };
+                reader.readAsDataURL(newFile);
+            });
+
+            // Download Evidence
+            downloadEvidenceBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderEvidenceGallery(downloadGalleryGrid, evidenceData, (item) => {
+                    item.classList.toggle('selected');
+                    console.log(`Image ${item.dataset.id} selection toggled for download.`);
+                }, true);
+                downloadEvidenceModal.style.display = 'flex';
+            });
+            closeDownloadEvidenceBtn.addEventListener('click', () => {
+                downloadEvidenceModal.style.display = 'none';
+            });
+            downloadSelectedEvidenceBtn.addEventListener('click', () => {
+                const selectedItems = Array.from(downloadGalleryGrid.querySelectorAll('.gallery-item.selected'));
+                if (selectedItems.length === 0) {
+                    console.log('No evidence selected for download.');
+                    return;
+                }
+
+                const selectedIds = selectedItems.map(item => item.dataset.id);
+                console.log(`Simulating download for evidence with IDs: ${selectedIds.join(', ')}`);
+                selectedItems.forEach(item => item.classList.remove('selected'));
+                console.log('Download simulation complete. Items deselected.');
+            });
+
+            // Contact Support
+            contactSupportBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                contactSupportModal.style.display = 'block';
+                document.getElementById('problemDescription').value = '';
+            });
+            closeContactSupportBtn.addEventListener('click', () => {
+                contactSupportModal.style.display = 'none';
+            });
+            contactSupportForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const problemDescription = document.getElementById('problemDescription').value;
+
+                if (!problemDescription.trim()) {
+                    console.log('Please enter a description for your problem.');
+                    return;
+                }
+
+                console.log('Support Request Submitted:');
+                console.log('Problem Description:', problemDescription);
+                document.getElementById('problemDescription').value = '';
+                contactSupportModal.style.display = 'none';
+                console.log('Support request sent!');
+            });
+
+            // Check Status
+            const renderEvidenceStatusList = () => {
+                evidenceStatusList.innerHTML = '';
+                if (evidenceData.length === 0) {
+                    evidenceStatusList.innerHTML = '<p class="text-center text-gray-400">No evidence to check status for.</p>';
+                    return;
+                }
+                evidenceData.forEach(item => {
+                    const listItem = document.createElement('li');
+                    const statusEmoji = item.status === 'valid' ? '✅' : '❌';
+                    const statusClass = item.status === 'valid' ? 'valid' : 'invalid';
+
+                    listItem.innerHTML = `
+                        <span>Evidence ID: ${item.id}</span>
+                        <span class="status-indicator ${statusClass}">${statusEmoji} ${item.status.toUpperCase()}</span>
+                    `;
+                    evidenceStatusList.appendChild(listItem);
+                });
+            };
+
+            checkStatusBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals();
+                renderEvidenceStatusList();
+                checkStatusModal.style.display = 'block';
+            });
+            closeCheckStatusBtn.addEventListener('click', () => {
+                checkStatusModal.style.display = 'none';
+            });
+
+            // --- Log Off Logic ---
+            logOffBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideAllModals(); // Close all modals
+                mainContent.style.display = 'none'; // Hide the main portal content container
+
+                loggedOffMessage.style.display = 'block'; // Make the message element visible
+                setTimeout(() => {
+                    loggedOffMessage.classList.add('show'); // Add class to trigger fade-in
+                }, 10); // A small delay to ensure display:block applies before transition
+
+                // Hide the message after a delay and clear the screen
+                setTimeout(() => {
+                    loggedOffMessage.classList.remove('show'); // Trigger fade-out
+                    loggedOffMessage.style.display = 'none'; // Finally hide it after transition
+                    // No 'mainContent.style.display = "flex";' here, so it stays logged off.
+                }, 3000); // Message displayed for 3 seconds, then fades out
+            });
+
+
+            // Global Click Listener to Close Modals
+            document.addEventListener('click', (event) => {
+                const modals = [
+                    { element: profileDetails, trigger: showProfileBtn },
+                    { element: editProfileForm, trigger: editProfileMainBtn },
+                    { element: evidenceGallery, trigger: viewEvidenceBtn },
+                    { element: uploadEvidenceModal, trigger: uploadEvidenceBtn },
+                    { element: deleteEvidenceModal, trigger: deleteEvidenceBtn },
+                    { element: editEvidenceModal, trigger: editEvidenceBtn },
+                    { element: reuploadEvidenceModal, trigger: reuploadEvidenceBtn },
+                    { element: downloadEvidenceModal, trigger: downloadEvidenceBtn },
+                    { element: contactSupportModal, trigger: contactSupportBtn },
+                    { element: checkStatusModal, trigger: checkStatusBtn }
+                ];
+
+                modals.forEach(modal => {
+                    if (window.getComputedStyle(modal.element).display !== 'none' &&
+                        !modal.element.contains(event.target) &&
+                        event.target !== modal.trigger &&
+                        !modal.trigger.contains(event.target))
+                    {
+                        modal.element.style.display = 'none';
+                    }
+                });
+            });
+
+            // Prevent clicks inside modals from propagating and closing them
+            profileDetails.addEventListener('click', (event) => event.stopPropagation());
+            editProfileForm.addEventListener('click', (event) => event.stopPropagation());
+            evidenceGallery.addEventListener('click', (event) => event.stopPropagation());
+            uploadEvidenceModal.addEventListener('click', (event) => event.stopPropagation());
+            deleteEvidenceModal.addEventListener('click', (event) => event.stopPropagation());
+            editEvidenceModal.addEventListener('click', (event) => event.stopPropagation());
+            reuploadEvidenceModal.addEventListener('click', (event) => event.stopPropagation());
+            downloadEvidenceModal.addEventListener('click', (event) => event.stopPropagation());
+            contactSupportModal.addEventListener('click', (event) => event.stopPropagation());
+            checkStatusModal.addEventListener('click', (event) => event.stopPropagation());
+            loggedOffMessage.addEventListener('click', (event) => event.stopPropagation());
+        });
+    </script>
+</body>
+</html>
